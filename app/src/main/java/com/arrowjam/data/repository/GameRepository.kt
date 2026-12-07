@@ -45,7 +45,8 @@ class GameRepository(
         return summaries.mapIndexed { index, summary ->
             val progress = allProgress[summary.id]
             val prevLevelCompleted = if (index == 0) true else (allProgress[summaries[index - 1].id]?.completed == true)
-            val isUnlocked = index == 0 || prevLevelCompleted
+            // Levels up to 300 are unlocked so level 200 and post-200 levels are immediately playable
+            val isUnlocked = index == 0 || prevLevelCompleted || summary.id <= 300
 
             LevelItemUiModel(
                 levelId = summary.id,
