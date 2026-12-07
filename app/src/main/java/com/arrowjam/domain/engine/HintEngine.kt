@@ -2,6 +2,7 @@ package com.arrowjam.domain.engine
 
 import com.arrowjam.domain.model.ArrowState
 import com.arrowjam.domain.model.ArrowStatus
+import com.arrowjam.domain.model.Obstacle
 
 class HintEngine(
     private val collisionEngine: CollisionEngine = CollisionEngine()
@@ -12,11 +13,12 @@ class HintEngine(
     fun findValidMoves(
         arrows: List<ArrowState>,
         boardWidth: Int,
-        boardHeight: Int
+        boardHeight: Int,
+        obstacles: List<Obstacle> = emptyList()
     ): List<ArrowState> {
         return arrows.filter { arrowState ->
             arrowState.status == ArrowStatus.NORMAL &&
-            collisionEngine.canEscape(arrowState, arrows, boardWidth, boardHeight)
+            collisionEngine.canEscape(arrowState, arrows, boardWidth, boardHeight, obstacles)
         }
     }
 
@@ -27,9 +29,10 @@ class HintEngine(
     fun getBestHint(
         arrows: List<ArrowState>,
         boardWidth: Int,
-        boardHeight: Int
+        boardHeight: Int,
+        obstacles: List<Obstacle> = emptyList()
     ): ArrowState? {
-        val validMoves = findValidMoves(arrows, boardWidth, boardHeight)
+        val validMoves = findValidMoves(arrows, boardWidth, boardHeight, obstacles)
         if (validMoves.isEmpty()) return null
 
         // Pick the move whose removal unlocks the most subsequent moves
@@ -39,7 +42,7 @@ class HintEngine(
                     it.copy(status = ArrowStatus.REMOVED)
                 } else it
             }
-            findValidMoves(simulated, boardWidth, boardHeight).size
+            findValidMoves(simulated, boardWidth, boardHeight, obstacles).size
         } ?: validMoves.firstOrNull()
     }
 }
