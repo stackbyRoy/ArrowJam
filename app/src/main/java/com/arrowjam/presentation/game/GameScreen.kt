@@ -127,8 +127,14 @@ fun GameScreen(
                             color = TextPrimary
                         )
                         if (gameState.levelName.isNotBlank()) {
+                            val metadata = gameState.metadata
+                            val subtitle = if (metadata != null) {
+                                "${gameState.levelName} • ${metadata.archetype.displayName}"
+                            } else {
+                                gameState.levelName
+                            }
                             Text(
-                                text = gameState.levelName,
+                                text = subtitle,
                                 fontSize = 12.sp,
                                 color = TextSecondary
                             )
@@ -223,8 +229,9 @@ fun GameScreen(
                         color = CardSurface,
                         border = androidx.compose.foundation.BorderStroke(1.dp, BorderSubtle)
                     ) {
+                        val scrollHint = if (gameState.isScrollable) " • Pan to Explore" else ""
                         Text(
-                            text = "${gameState.remainingArrows} of ${gameState.totalArrows} arrows left",
+                            text = "${gameState.remainingArrows} of ${gameState.totalArrows} arrows left$scrollHint",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
                             color = TextSecondary,
