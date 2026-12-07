@@ -1,5 +1,6 @@
 package com.arrowjam.domain.engine
 
+import com.arrowjam.domain.difficulty.DifficultyConfig
 import com.arrowjam.domain.model.Arrow
 import com.arrowjam.domain.model.Direction
 import com.arrowjam.domain.model.GridPosition
@@ -9,12 +10,13 @@ import java.util.Random
 /**
  * Procedural level generator using backward-simulation.
  *
- * It starts with an empty board and places arrows in reverse solution order:
- * each newly placed arrow is guaranteed to have a clear exit path over any
- * previously placed arrows (which escape after it during real gameplay).
- * This mathematically guarantees 0 overlaps and 100% solvability.
+ * For levels <= 200, uses the baseline reverse placement engine.
+ * For levels > 200, delegates to Post200LevelGenerator featuring procedural difficulty
+ * budgeting, archetypes, curved arrows, obstacles, and scrollable boards.
  */
 class LevelGenerator {
+
+    private val post200Generator = Post200LevelGenerator()
 
     fun generateLevel(
         id: Int,
@@ -25,6 +27,10 @@ class LevelGenerator {
         targetCount: Int,
         seed: Long = id * 314159L
     ): Level {
+        if (id > DifficultyConfig.POST_200_THRESHOLD) {
+            return post200Generator.generateLevel(id, name, difficulty, seed)
+        }
+
         val directions = Direction.entries.toTypedArray()
         var currentSeed = seed
 
