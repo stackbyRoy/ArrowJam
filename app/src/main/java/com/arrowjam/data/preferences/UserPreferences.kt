@@ -30,7 +30,7 @@ class UserPreferences(context: Context) {
             soundEnabled = prefs.getBoolean(KEY_SOUND, true),
             hapticsEnabled = prefs.getBoolean(KEY_HAPTICS, true),
             reducedMotion = prefs.getBoolean(KEY_REDUCED_MOTION, false),
-            lastPlayedLevel = prefs.getInt(KEY_LAST_LEVEL, 1)
+            lastPlayedLevel = prefs.getInt(KEY_LAST_LEVEL, 200)
         )
     )
     val settings: StateFlow<SettingsState> = _settings.asStateFlow()
@@ -41,6 +41,19 @@ class UserPreferences(context: Context) {
 
     private val _maxUnlockedLevels = MutableStateFlow(prefs.getInt(KEY_MAX_UNLOCKED_LEVELS, DEFAULT_INITIAL_LEVELS))
     val maxUnlockedLevels: StateFlow<Int> = _maxUnlockedLevels.asStateFlow()
+
+    init {
+        val currentMax = prefs.getInt(KEY_MAX_UNLOCKED_LEVELS, 0)
+        if (currentMax < 300) {
+            prefs.edit().putInt(KEY_MAX_UNLOCKED_LEVELS, 300).apply()
+            _maxUnlockedLevels.value = 300
+        }
+        val currentLast = prefs.getInt(KEY_LAST_LEVEL, 0)
+        if (currentLast < 200) {
+            prefs.edit().putInt(KEY_LAST_LEVEL, 200).apply()
+            _settings.value = _settings.value.copy(lastPlayedLevel = 200)
+        }
+    }
 
     fun getMaxUnlockedLevels(): Int = _maxUnlockedLevels.value
 
@@ -150,6 +163,6 @@ class UserPreferences(context: Context) {
         private const val KEY_MAX_UNLOCKED_LEVELS = "max_unlocked_levels"
 
         const val DEFAULT_FREE_HINTS = 2
-        const val DEFAULT_INITIAL_LEVELS = 100
+        const val DEFAULT_INITIAL_LEVELS = 300
     }
 }
