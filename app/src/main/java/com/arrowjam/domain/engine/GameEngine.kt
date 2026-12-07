@@ -39,6 +39,7 @@ class GameEngine(
             gridWidth = level.width,
             gridHeight = level.height,
             arrows = arrowStates,
+            obstacles = level.obstacles,
             moves = 0,
             livesRemaining = 3,
             hintsRemaining = hintsRemaining,
@@ -46,7 +47,8 @@ class GameEngine(
             status = GameStatus.PLAYING,
             activeHintArrowId = null,
             threeStarMoves = level.threeStarMoves,
-            twoStarMoves = level.twoStarMoves
+            twoStarMoves = level.twoStarMoves,
+            metadata = level.metadata
         )
         return state
     }
@@ -64,7 +66,8 @@ class GameEngine(
             tapped,
             state.arrows,
             state.gridWidth,
-            state.gridHeight
+            state.gridHeight,
+            state.obstacles
         )
 
         return if (canEscape) {
@@ -140,7 +143,7 @@ class GameEngine(
     fun useHint(): Int? {
         if (state.hintsRemaining <= 0 || state.status != GameStatus.PLAYING) return null
 
-        val bestHint = hintEngine.getBestHint(state.arrows, state.gridWidth, state.gridHeight)
+        val bestHint = hintEngine.getBestHint(state.arrows, state.gridWidth, state.gridHeight, state.obstacles)
             ?: return null
 
         val hintArrowId = bestHint.arrow.id
@@ -153,7 +156,7 @@ class GameEngine(
 
     fun triggerDirectHint(): Int? {
         if (state.status != GameStatus.PLAYING) return null
-        val bestHint = hintEngine.getBestHint(state.arrows, state.gridWidth, state.gridHeight)
+        val bestHint = hintEngine.getBestHint(state.arrows, state.gridWidth, state.gridHeight, state.obstacles)
             ?: return null
 
         val hintArrowId = bestHint.arrow.id
