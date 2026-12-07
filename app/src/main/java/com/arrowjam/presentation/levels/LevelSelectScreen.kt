@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -73,7 +74,10 @@ fun LevelSelectScreen(
     val totalCount = levelItems.size
     val milestoneGoal = (totalCount * 0.8).toInt()
     val chaptersCount = (totalCount + 99) / 100
-    var selectedChapter by remember { mutableStateOf(0) }
+    val defaultChapter = remember(chaptersCount) {
+        ((repository.settings.value.lastPlayedLevel - 1) / 100).coerceIn(0, maxOf(0, chaptersCount - 1))
+    }
+    var selectedChapter by remember(chaptersCount) { mutableStateOf(defaultChapter) }
 
     val displayedItems = remember(levelItems, selectedChapter) {
         if (chaptersCount > 1) {
@@ -154,7 +158,7 @@ fun LevelSelectScreen(
                 border = androidx.compose.foundation.BorderStroke(1.dp, BorderSubtle),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .androidx.compose.foundation.layout.widthIn(max = 800.dp)
+                    .widthIn(max = 800.dp)
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 Column(
@@ -222,7 +226,7 @@ fun LevelSelectScreen(
                     contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier
-                        .androidx.compose.foundation.layout.widthIn(max = 800.dp)
+                        .widthIn(max = 800.dp)
                         .padding(bottom = 8.dp)
                 ) {
                     items(chaptersCount) { chapterIdx ->
