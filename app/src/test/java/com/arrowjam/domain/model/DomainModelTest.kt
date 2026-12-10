@@ -128,4 +128,44 @@ class DomainModelTest {
         assertTrue(inProgress.copy(gridWidth = 10, gridHeight = 13).isScrollable)
         assertTrue(inProgress.copy(status = GameStatus.GAME_OVER).isGameOver)
     }
+
+    @Test
+    fun testArrowMinimumLengthCurveDefaultsAndLevelDefaults() {
+        val unitArrow = Arrow(1, GridPosition(2, 3), length = 1, direction = Direction.LEFT)
+        assertEquals(listOf(GridPosition(2, 3)), unitArrow.occupiedCells)
+        assertEquals(GridPosition(2, 3), unitArrow.headPosition)
+        assertEquals(Direction.LEFT, unitArrow.headFacingDirection)
+
+        val defaultCurve = CurveConfig(TurnDirection.CLOCKWISE)
+        assertEquals(1, defaultCurve.turnOffset)
+        assertEquals(1.0f, defaultCurve.radiusCells, 0.001f)
+
+        val level = Level(
+            id = 10,
+            name = "Defaults",
+            difficulty = "Easy",
+            width = 6,
+            height = 6,
+            arrows = listOf(unitArrow)
+        )
+        assertTrue(level.obstacles.isEmpty())
+        assertEquals(1, level.threeStarMoves)
+        assertEquals(3, level.twoStarMoves)
+    }
+
+    @Test
+    fun testGameStateRemainingArrowsCountsNonRemovedStatuses() {
+        val states = listOf(
+            ArrowState(Arrow(1, GridPosition(0, 0), 2, Direction.RIGHT), ArrowStatus.NORMAL),
+            ArrowState(Arrow(2, GridPosition(1, 0), 2, Direction.RIGHT), ArrowStatus.HIGHLIGHTED),
+            ArrowState(Arrow(3, GridPosition(2, 0), 2, Direction.RIGHT), ArrowStatus.BLOCKED),
+            ArrowState(Arrow(4, GridPosition(3, 0), 2, Direction.RIGHT), ArrowStatus.ESCAPING),
+            ArrowState(Arrow(5, GridPosition(4, 0), 2, Direction.RIGHT), ArrowStatus.REMOVED)
+        )
+
+        val gameState = GameState(levelId = 1, gridWidth = 5, gridHeight = 5, arrows = states)
+        assertEquals(5, gameState.totalArrows)
+        assertEquals(4, gameState.remainingArrows)
+        assertFalse(gameState.isWon)
+    }
 }
