@@ -117,4 +117,40 @@ class DifficultySystemTest {
         assertEquals(1.25f, complexMetrics.scrollScore, 0.001f)
         assertEquals(12.0f, complexMetrics.totalDifficultyScore, 0.001f)
     }
+
+    @Test
+    fun testAllArchetypeBudgetsAndPost216PacingPools() {
+        val midPool = setOf(LevelArchetype.ORDERING, LevelArchetype.DEPENDENCY, LevelArchetype.ROUTING)
+        for (id in 216..229) {
+            assertTrue(DifficultyConfig.selectArchetype(id, seed = 11L) in midPool)
+        }
+
+        val navPool = setOf(
+            LevelArchetype.NAVIGATION,
+            LevelArchetype.SPATIAL,
+            LevelArchetype.ROUTING,
+            LevelArchetype.DEPENDENCY
+        )
+        for (id in 230..249) {
+            assertTrue(DifficultyConfig.selectArchetype(id, seed = 11L) in navPool)
+        }
+
+        val seenPost250 = (250..320).map { DifficultyConfig.selectArchetype(it, seed = 7919L) }.toSet()
+        assertEquals(LevelArchetype.entries.toSet(), seenPost250)
+
+        for (archetype in LevelArchetype.entries) {
+            assertTrue(archetype.displayName.isNotBlank())
+            assertTrue(archetype.description.isNotBlank())
+
+            val budget = DifficultyConfig.createBudget(280, archetype, seed = 55L)
+            assertTrue(budget.boardSizeTarget in DifficultyConfig.MIN_POST_200_BOARD_SIZE..DifficultyConfig.MAX_BOARD_SIZE)
+            assertTrue(budget.targetArrowCount in 30..95)
+            assertTrue(budget.minDependencyDepth >= 3)
+        }
+
+        assertEquals(1.5f, DifficultyConfig.createBudget(280, LevelArchetype.BLOCKING, 55L).arrowDensityWeight, 0.001f)
+        assertEquals(1.5f, DifficultyConfig.createBudget(280, LevelArchetype.ROUTING, 55L).pathComplexityWeight, 0.001f)
+        assertEquals(1.5f, DifficultyConfig.createBudget(280, LevelArchetype.DEPENDENCY, 55L).dependencyWeight, 0.001f)
+        assertEquals(1.4f, DifficultyConfig.createBudget(280, LevelArchetype.SPATIAL, 55L).spatialWeight, 0.001f)
+    }
 }
