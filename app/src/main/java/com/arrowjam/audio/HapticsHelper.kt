@@ -17,32 +17,36 @@ class HapticsHelper(context: Context) {
     }
 
     fun tap(enabled: Boolean) {
-        if (!enabled || vibrator == null || !vibrator.hasVibrator()) return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            vibrator.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK))
-        } else {
+        performVibration(enabled, VibrationEffect.EFFECT_CLICK) {
             @Suppress("DEPRECATION")
-            vibrator.vibrate(20)
+            it.vibrate(20)
         }
     }
 
     fun blocked(enabled: Boolean) {
-        if (!enabled || vibrator == null || !vibrator.hasVibrator()) return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            vibrator.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK))
-        } else {
+        performVibration(enabled, VibrationEffect.EFFECT_TICK) {
             @Suppress("DEPRECATION")
-            vibrator.vibrate(35)
+            it.vibrate(35)
         }
     }
 
     fun success(enabled: Boolean) {
+        performVibration(enabled, VibrationEffect.EFFECT_HEAVY_CLICK) {
+            @Suppress("DEPRECATION")
+            it.vibrate(longArrayOf(0, 40, 60, 80), -1)
+        }
+    }
+
+    private inline fun performVibration(
+        enabled: Boolean,
+        predefinedEffectId: Int,
+        legacyVibrate: (Vibrator) -> Unit
+    ) {
         if (!enabled || vibrator == null || !vibrator.hasVibrator()) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            vibrator.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_HEAVY_CLICK))
+            vibrator.vibrate(VibrationEffect.createPredefined(predefinedEffectId))
         } else {
-            @Suppress("DEPRECATION")
-            vibrator.vibrate(longArrayOf(0, 40, 60, 80), -1)
+            legacyVibrate(vibrator)
         }
     }
 }
