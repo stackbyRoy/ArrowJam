@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -58,6 +59,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -356,206 +358,176 @@ fun GameScreen(
 
     // Rewarded Ad Prompt Dialog
     if (showRewardedAdPrompt) {
-        Dialog(onDismissRequest = { viewModel.dismissRewardedAdPrompt() }) {
-            Card(
-                shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(containerColor = CardSurface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+        GameDialogCard(
+            onDismissRequest = { viewModel.dismissRewardedAdPrompt() },
+            cornerRadius = 28.dp,
+            outerPadding = 16.dp,
+            contentPadding = 24.dp,
+            elevation = 8.dp
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = Color(0xFFFF9800).copy(alpha = 0.15f),
+                modifier = Modifier.size(64.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Default.Lightbulb,
+                        contentDescription = null,
+                        tint = Color(0xFFFF9800),
+                        modifier = Modifier.size(34.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(
+                text = "Out of Hints!",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextPrimary
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "You've used your 2 free hints.\nHints automatically restore every 10 levels.\n\nWatch a short ad to earn a free hint right now!",
+                fontSize = 13.sp,
+                color = TextSecondary,
+                textAlign = TextAlign.Center,
+                lineHeight = 19.sp
+            )
+
+            Spacer(modifier = Modifier.height(22.dp))
+
+            Button(
+                onClick = {
+                    if (activity != null) {
+                        com.arrowjam.ads.AdManager.instance.showRewarded(
+                            activity = activity,
+                            onRewardEarned = { viewModel.onRewardedAdCompleted() },
+                            onDismiss = { viewModel.dismissRewardedAdPrompt() }
+                        )
+                    } else {
+                        viewModel.onRewardedAdCompleted()
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
+                    .height(48.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = PrimaryBlue,
+                    contentColor = Color.White
+                )
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = Color(0xFFFF9800).copy(alpha = 0.15f),
-                        modifier = Modifier.size(64.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.Lightbulb,
-                                contentDescription = null,
-                                tint = Color(0xFFFF9800),
-                                modifier = Modifier.size(34.dp)
-                            )
-                        }
-                    }
+                Text(
+                    text = "Watch Ad for Hint 💡",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
 
-                    Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-                    Text(
-                        text = "Out of Hints!",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = "You've used your 2 free hints.\nHints automatically restore every 10 levels.\n\nWatch a short ad to earn a free hint right now!",
-                        fontSize = 13.sp,
-                        color = TextSecondary,
-                        textAlign = TextAlign.Center,
-                        lineHeight = 19.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(22.dp))
-
-                    Button(
-                        onClick = {
-                            if (activity != null) {
-                                com.arrowjam.ads.AdManager.instance.showRewarded(
-                                    activity = activity,
-                                    onRewardEarned = { viewModel.onRewardedAdCompleted() },
-                                    onDismiss = { viewModel.dismissRewardedAdPrompt() }
-                                )
-                            } else {
-                                viewModel.onRewardedAdCompleted()
-                            }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = PrimaryBlue,
-                            contentColor = Color.White
-                        )
-                    ) {
-                        Text(
-                            text = "Watch Ad for Hint 💡",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    OutlinedButton(
-                        onClick = { viewModel.dismissRewardedAdPrompt() },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp)
-                    ) {
-                        Text(
-                            text = "Maybe Later",
-                            color = TextSecondary,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
+            OutlinedButton(
+                onClick = { viewModel.dismissRewardedAdPrompt() },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Text(
+                    text = "Maybe Later",
+                    color = TextSecondary,
+                    fontWeight = FontWeight.Medium
+                )
             }
         }
     }
 
     // Hints Restored Dialog
     if (hintsRestoredNotification) {
-        Dialog(onDismissRequest = { viewModel.dismissHintsRestoredNotification() }) {
-            Card(
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = CardSurface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp)
+        GameDialogCard(
+            onDismissRequest = { viewModel.dismissHintsRestoredNotification() },
+            cornerRadius = 24.dp,
+            outerPadding = 20.dp,
+            contentPadding = 24.dp,
+            elevation = 8.dp
+        ) {
+            Text(
+                text = "🎉 Hints Restored!",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = PrimaryBlue
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "You've completed 10 levels! 2 free hints have been restored.",
+                fontSize = 13.sp,
+                color = TextSecondary,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(18.dp))
+
+            Button(
+                onClick = { viewModel.dismissHintsRestoredNotification() },
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue)
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "🎉 Hints Restored!",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = PrimaryBlue
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = "You've completed 10 levels! 2 free hints have been restored.",
-                        fontSize = 13.sp,
-                        color = TextSecondary,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(modifier = Modifier.height(18.dp))
-
-                    Button(
-                        onClick = { viewModel.dismissHintsRestoredNotification() },
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue)
-                    ) {
-                        Text("Awesome!", fontWeight = FontWeight.Bold)
-                    }
-                }
+                Text("Awesome!", fontWeight = FontWeight.Bold)
             }
         }
     }
 
     // New Levels Unlocked Dialog (80% Milestone)
     newLevelsUnlockedNotification?.let { newTotal ->
-        Dialog(onDismissRequest = { viewModel.dismissNewLevelsUnlockedNotification() }) {
-            Card(
-                shape = RoundedCornerShape(26.dp),
-                colors = CardDefaults.cardColors(containerColor = CardSurface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 10.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp)
+        GameDialogCard(
+            onDismissRequest = { viewModel.dismissNewLevelsUnlockedNotification() },
+            cornerRadius = 26.dp,
+            outerPadding = 20.dp,
+            contentPadding = 24.dp,
+            elevation = 10.dp
+        ) {
+            Text(
+                text = "🚀 MILESTONE REACHED!",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Black,
+                color = PrimaryBlue,
+                letterSpacing = 1.5.sp
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "100 New Levels Generated!",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = TextPrimary,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Text(
+                text = "You've conquered 80% of available levels!\n\nThe engine has generated 100 brand new levels (up to Level $newTotal) with higher difficulty and new patterns.",
+                fontSize = 13.sp,
+                color = TextSecondary,
+                textAlign = TextAlign.Center,
+                lineHeight = 19.sp
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Button(
+                onClick = { viewModel.dismissNewLevelsUnlockedNotification() },
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "🚀 MILESTONE REACHED!",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Black,
-                        color = PrimaryBlue,
-                        letterSpacing = 1.5.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = "100 New Levels Generated!",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = TextPrimary,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Text(
-                        text = "You've conquered 80% of available levels!\n\nThe engine has generated 100 brand new levels (up to Level $newTotal) with higher difficulty and new patterns.",
-                        fontSize = 13.sp,
-                        color = TextSecondary,
-                        textAlign = TextAlign.Center,
-                        lineHeight = 19.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    Button(
-                        onClick = { viewModel.dismissNewLevelsUnlockedNotification() },
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Let's Play!", fontWeight = FontWeight.Bold)
-                    }
-                }
+                Text("Let's Play!", fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -634,93 +606,112 @@ fun GameOverDialog(
     onRetry: () -> Unit,
     onHome: () -> Unit
 ) {
-    Dialog(onDismissRequest = { /* non-dismissible */ }) {
+    GameDialogCard(
+        onDismissRequest = { /* non-dismissible */ },
+        cornerRadius = 28.dp,
+        outerPadding = 16.dp,
+        contentPadding = 28.dp,
+        elevation = 8.dp
+    ) {
+        // Broken heart icon
+        Row {
+            for (i in 1..3) {
+                Icon(
+                    imageVector = Icons.Default.FavoriteBorder,
+                    contentDescription = null,
+                    tint = HeartEmpty,
+                    modifier = Modifier.size(32.dp)
+                )
+                if (i < 3) Spacer(modifier = Modifier.width(4.dp))
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = "GAME OVER",
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Black,
+            color = HeartRed,
+            letterSpacing = 2.sp
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = "You ran out of lives on Level $levelId.\nTry again!",
+            fontSize = 14.sp,
+            color = TextSecondary,
+            textAlign = TextAlign.Center,
+            lineHeight = 20.sp
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Button(
+            onClick = onRetry,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = PrimaryBlue,
+                contentColor = Color.White
+            )
+        ) {
+            Icon(
+                imageVector = Icons.Default.Refresh,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "Try Again",
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp
+            )
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        OutlinedButton(
+            onClick = onHome,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Text(
+                text = "Back to Levels",
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 14.sp,
+                color = TextSecondary
+            )
+        }
+    }
+}
+
+@Composable
+private fun GameDialogCard(
+    onDismissRequest: () -> Unit,
+    cornerRadius: Dp,
+    outerPadding: Dp,
+    contentPadding: Dp,
+    elevation: Dp,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Dialog(onDismissRequest = onDismissRequest) {
         Card(
-            shape = RoundedCornerShape(28.dp),
+            shape = RoundedCornerShape(cornerRadius),
             colors = CardDefaults.cardColors(containerColor = CardSurface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = elevation),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(outerPadding)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(28.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                // Broken heart icon
-                Row {
-                    for (i in 1..3) {
-                        Icon(
-                            imageVector = Icons.Default.FavoriteBorder,
-                            contentDescription = null,
-                            tint = HeartEmpty,
-                            modifier = Modifier.size(32.dp)
-                        )
-                        if (i < 3) Spacer(modifier = Modifier.width(4.dp))
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = "GAME OVER",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Black,
-                    color = HeartRed,
-                    letterSpacing = 2.sp
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = "You ran out of lives on Level $levelId.\nTry again!",
-                    fontSize = 14.sp,
-                    color = TextSecondary,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 20.sp
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Button(
-                    onClick = onRetry,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = PrimaryBlue,
-                        contentColor = Color.White
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Try Again",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                OutlinedButton(
-                    onClick = onHome,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Text(
-                        text = "Back to Levels",
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 14.sp,
-                        color = TextSecondary
-                    )
-                }
-            }
+                    .padding(contentPadding),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                content = content
+            )
         }
     }
 }
