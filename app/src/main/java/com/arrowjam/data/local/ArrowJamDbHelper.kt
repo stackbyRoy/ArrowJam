@@ -2,6 +2,7 @@ package com.arrowjam.data.local
 
 import android.content.ContentValues
 import android.content.Context
+import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
@@ -57,15 +58,7 @@ class ArrowJamDbHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NA
             null
         )
         return cursor.use {
-            if (it.moveToFirst()) {
-                LevelProgressEntity(
-                    levelId = it.getInt(it.getColumnIndexOrThrow(COL_LEVEL_ID)),
-                    completed = it.getInt(it.getColumnIndexOrThrow(COL_COMPLETED)) == 1,
-                    stars = it.getInt(it.getColumnIndexOrThrow(COL_STARS)),
-                    bestTimeSeconds = if (it.isNull(it.getColumnIndexOrThrow(COL_BEST_TIME))) null else it.getLong(it.getColumnIndexOrThrow(COL_BEST_TIME)),
-                    bestMoves = if (it.isNull(it.getColumnIndexOrThrow(COL_BEST_MOVES))) null else it.getInt(it.getColumnIndexOrThrow(COL_BEST_MOVES))
-                )
-            } else null
+            if (it.moveToFirst()) it.toLevelProgressEntity() else null
         }
     }
 
@@ -75,18 +68,22 @@ class ArrowJamDbHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NA
         val cursor = db.query(TABLE_PROGRESS, null, null, null, null, null, "$COL_LEVEL_ID ASC")
         cursor.use {
             while (it.moveToNext()) {
-                list.add(
-                    LevelProgressEntity(
-                        levelId = it.getInt(it.getColumnIndexOrThrow(COL_LEVEL_ID)),
-                        completed = it.getInt(it.getColumnIndexOrThrow(COL_COMPLETED)) == 1,
-                        stars = it.getInt(it.getColumnIndexOrThrow(COL_STARS)),
-                        bestTimeSeconds = if (it.isNull(it.getColumnIndexOrThrow(COL_BEST_TIME))) null else it.getLong(it.getColumnIndexOrThrow(COL_BEST_TIME)),
-                        bestMoves = if (it.isNull(it.getColumnIndexOrThrow(COL_BEST_MOVES))) null else it.getInt(it.getColumnIndexOrThrow(COL_BEST_MOVES))
-                    )
-                )
+                list.add(it.toLevelProgressEntity())
             }
         }
         return list
+    }
+
+    private fun Cursor.toLevelProgressEntity(): LevelProgressEntity {
+        val bestTimeCol = getColumnIndexOrThrow(COL_BEST_TIME)
+        val bestMovesCol = getColumnIndexOrThrow(COL_BEST_MOVES)
+        return LevelProgressEntity(
+            levelId = getInt(getColumnIndexOrThrow(COL_LEVEL_ID)),
+            completed = getInt(getColumnIndexOrThrow(COL_COMPLETED)) == 1,
+            stars = getInt(getColumnIndexOrThrow(COL_STARS)),
+            bestTimeSeconds = if (isNull(bestTimeCol)) null else getLong(bestTimeCol),
+            bestMoves = if (isNull(bestMovesCol)) null else getInt(bestMovesCol)
+        )
     }
 
     override fun saveProgress(entity: LevelProgressEntity) {
