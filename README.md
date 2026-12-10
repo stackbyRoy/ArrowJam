@@ -11,20 +11,21 @@
 
 **Arrow Jam** is a tactile, spatial puzzle game where players untangle crowded grids of interlocking arrows. Every arrow projects a forward escape trajectory across the board. If its line of sight is clear, the arrow dashes off the board with high velocity. If an obstacle or another arrow blocks its path, it shakes and collides, challenging the player's foresight and strategic planning.
 
-The game features satisfying synthesized audio, haptic feedback, a dynamic procedural level generator that unlocks milestone packs up to 100+ levels, and responsive layouts tailored for both portrait phones and landscape tablets.
+The game features synthesized audio, haptic feedback, handcrafted starter stages, a procedural level generator with post-200 curved arrows, immovable obstacles, and scrollable boards, milestone level-pack expansion, and responsive layouts tailored for both portrait phones and landscape tablets.
 
 ---
 
 ## ✨ Features
 
 - **Intuitive Core Mechanics**:
-  - Direct tap controls to launch arrows in their facing directions (UP, DOWN, LEFT, RIGHT).
-  - Raycasted collision detection ensuring clear paths before escape.
-  - Interactive collision feedback with physical elastic spring shake animations.
+  - Direct tap controls to launch straight and curved arrows in their escape trajectories (`UP`, `DOWN`, `LEFT`, `RIGHT`, plus `CLOCKWISE` / `COUNTER_CLOCKWISE` bends).
+  - Raycasted collision detection (`CollisionEngine`) against active arrows and immovable obstacles (`BLOCK`, `PILLAR`, `BARRIER`).
+  - Three-lives error penalty, smart optimal-move hints (`HintEngine`), and interactive elastic shake animations on blocked taps.
 - **Dynamic Procedural Level Engine**:
-  - Handcrafted introductory tutorial stages teaching key maneuvers (singletons, crossroads, switchbacks, spirals).
-  - Procedural backward-construction puzzle generator creating solvability-guaranteed complex boards.
-  - Automatic 100-level expansion milestones unlocked upon completing 80% of catalog levels.
+  - Levels 1–9: Handcrafted introductory stages teaching core maneuvers (singletons, crossroads, interlocks, pinwheels).
+  - Levels 10–200: Baseline backward-construction procedural generator (`LevelGenerator`) creating solvability-guaranteed boards.
+  - Levels 201+: `Post200LevelGenerator` combining `DifficultyConfig` budgets, 7 `LevelArchetype` modes, curved arrows, immovable obstacles, scrollable `13x13`–`18x18` boards with 2D panning and a viewport mini-map, wave-depth `LevelValidator` checks, and `LevelMetadata` telemetry.
+  - Levels 1–300 are available initially, with automatic +100-level expansion milestones unlocked upon completing 80% of available levels.
 - **Synthesized Real-Time Audio**:
   - 100% procedural PCM sound generation powered by Android `AudioTrack`.
   - Zero external heavy audio assets: crystal chimes, aerodynamic whooshes, and mechanical clicks generated with harmonic overtones and exponential decays.
@@ -43,16 +44,16 @@ The game features satisfying synthesized audio, haptic feedback, a dynamic proce
 
 Arrow Jam is engineered following modern Android architecture standards, Clean Architecture principles, and Unidirectional Data Flow (UDF):
 
-* **Language**: Kotlin 2.0+
-* **UI Toolkit**: Jetpack Compose with Material Design 3
-* **State Management**: StateFlow, SharedFlow, and Coroutines
+* **Language**: Kotlin 2.3.20 (JVM 17 toolchain)
+* **UI Toolkit**: Jetpack Compose (BOM `2026.03.01`) with Material Design 3
+* **State Management**: StateFlow and Kotlin Coroutines
 * **Database / Persistence**: SQLite (`SQLiteOpenHelper`) & SharedPreferences
-* **Monetization**: Google Mobile Ads (AdMob v23.6.0)
-* **Build System**: Gradle Kotlin DSL (`build.gradle.kts`) with Android Gradle Plugin (AGP 8.9+)
-* **Compatibility**: Minimum SDK 24 (Android 7.0), Target SDK 36
+* **Monetization**: Google Mobile Ads (AdMob `23.6.0`) with in-app fallback dialogs
+* **Build System**: Gradle 9.1.0 Kotlin DSL (`build.gradle.kts`) with Android Gradle Plugin (AGP 9.0.1)
+* **Compatibility**: Minimum SDK 24 (Android 7.0), Target/Compile SDK 36
 
 ```text
-com.arrowjam / com.stackbyroy.arrowjam
+com.arrowjam (applicationId: com.stackbyroy.arrowjam)
 ├── ads/                  # AdManager & monetization lifecycle
 ├── audio/                # In-memory procedural sound & haptics engine
 ├── core/network/         # Zero-data network monitor
@@ -61,14 +62,15 @@ com.arrowjam / com.stackbyroy.arrowjam
 │   ├── preferences/      # UserPreferences & milestones
 │   └── repository/       # GameRepository & settings state
 ├── domain/
-│   ├── engine/           # GameEngine, CollisionEngine, LevelGenerator
-│   ├── level/            # LevelCatalog
-│   └── model/            # GameState, Arrow, ArrowState, Direction
+│   ├── difficulty/       # DifficultyBudget, DifficultyCalculator, DifficultyConfig, LevelArchetype, telemetry
+│   ├── engine/           # GameEngine, CollisionEngine, HintEngine, LevelValidator, LevelGenerator, Post200LevelGenerator
+│   ├── level/            # LevelCatalog (handcrafted 1–9, procedural 10–200, post-200 delegation)
+│   └── model/            # GameState, Level, Arrow, ArrowState, CurveConfig, Obstacle, Direction
 ├── presentation/
 │   ├── ads/              # In-app fallback ad dialog
-│   ├── game/             # GameScreen, GameBoard (Canvas), GameViewModel
+│   ├── game/             # GameScreen, GameBoard (Canvas + pan mini-map), GameViewModel
 │   ├── home/             # HomeScreen
-│   ├── levels/           # LevelSelectScreen (Adaptive grid)
+│   ├── levels/           # LevelSelectScreen (Adaptive grid & chapter filters)
 │   ├── network/          # NoInternetScreen
 │   ├── settings/         # SettingsDialog (Sound, Haptics, Reduced Motion)
 │   └── splash/           # Animated SplashScreen
@@ -117,13 +119,20 @@ com.arrowjam / com.stackbyroy.arrowjam
 
 ## 🛠️ Testing & Verification
 
-Comprehensive test suites are included for core engine mechanics:
-* `GameEngineTest.kt`: Tests arrow movement, blocked paths, collision resolution, and catalog solvability.
-* `DynamicLevelEngineTest.kt`: Tests procedural level generation, solvability validation, and milestone unlocks.
+JVM unit test suites cover core engine mechanics, models, and difficulty systems (`app/src/test/java/com/arrowjam/`):
+* `DomainModelTest.kt`: Tests `Arrow`, `Direction`, `Obstacle`, and `GameState` geometry, scrollability, and star calculations.
+* `CollisionEngineTest.kt`: Tests straight/curved escape paths, border exits, barrier obstacles, and active arrow hit detection.
+* `HintEngineTest.kt`: Tests valid move filtering, obstacle awareness, and optimal hint selection.
+* `LevelValidatorTest.kt`: Tests board bounds, arrow/obstacle overlap rejection, deadlock detection, and wave dependency depth.
+* `GameEngineTest.kt`: Tests arrow taps, blocked paths, lives/game over, hints, pause/resume, restart, and catalog solvability.
+* `DynamicLevelEngineTest.kt`: Tests procedural level specs, solvability validation, level summaries, and 80% milestone unlocks.
+* `AdvancedPost200DifficultyTest.kt`: Tests curved escape paths, obstacle blocking, deterministic seeds, and post-200/300+ generated levels.
+* `DifficultySystemTest.kt`: Tests `DifficultyConfig` progression/archetype pacing and `DifficultyCalculator` scoring.
 
-Run tests using:
+Run unit tests and Android Lint using (`.\gradlew.bat` on Windows):
 ```bash
-./gradlew test
+./gradlew testDebugUnitTest
+./gradlew lintDebug
 ```
 
 ---
