@@ -94,5 +94,5 @@ dependencies {
   implementation(libs.androidx.lifecycle.viewmodel.navigation3)
 
   // Google Mobile Ads (AdMob)
-  implementation("com.google.android.gms:play-services-ads:23.6.0")
+  implementation(libs.play.services.ads)
 }
