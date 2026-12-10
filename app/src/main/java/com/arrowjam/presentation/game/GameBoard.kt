@@ -82,11 +82,18 @@ private fun calculateBoardGeometry(
     )
 }
 
+/**
+ * Holds per-arrow escape and shake [Animatable] controllers across recompositions.
+ */
 class ArrowAnimationState(
     val escapeProgress: Animatable<Float, *>,
     val shakeOffset: Animatable<Float, *>
 )
 
+/**
+ * Interactive puzzle canvas rendering grid dots, obstacles, straight/curved arrows, escape/shake
+ * animations, hint glow, and 2D pan/mini-map navigation on scrollable boards.
+ */
 @Composable
 fun GameBoard(
     gameState: GameState,

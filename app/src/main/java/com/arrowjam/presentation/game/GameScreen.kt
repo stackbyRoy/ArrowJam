@@ -70,6 +70,10 @@ import com.arrowjam.ui.theme.TextSecondary
 private val HeartRed = Color(0xFFE53935)
 private val HeartEmpty = Color(0xFFCCCCCC)
 
+/**
+ * Gameplay screen hosting the top status bar, [GameBoard] canvas, bottom hint/restart bar,
+ * and pause, settings, ad-reward, milestone, completion, and game-over dialogs.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GameScreen(
@@ -592,6 +596,9 @@ fun GameScreen(
     }
 }
 
+/**
+ * Non-dismissible dialog shown when the player exhausts all 3 lives on [levelId].
+ */
 @Composable
 fun GameOverDialog(
     levelId: Int,
