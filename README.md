@@ -117,6 +117,36 @@ com.arrowjam (applicationId: com.stackbyroy.arrowjam)
 
 ---
 
+## 🧩 Engine Usage Example
+
+The pure-Kotlin domain layer (`LevelCatalog`, `LevelValidator`, and `GameEngine`) can be exercised directly without an Android runtime:
+
+```kotlin
+import com.arrowjam.domain.engine.GameAction
+import com.arrowjam.domain.engine.GameEngine
+import com.arrowjam.domain.engine.LevelValidator
+import com.arrowjam.domain.level.LevelCatalog
+
+val level = requireNotNull(LevelCatalog.getLevel(250))
+val validation = LevelValidator().validate(level)
+check(validation.isValid) { validation.errorMessage ?: "Invalid level" }
+
+val engine = GameEngine()
+engine.loadLevel(level, hintsRemaining = 2)
+
+for (arrowId in validation.solutionOrder) {
+    val arrow = level.arrows.first { it.id == arrowId }
+    if (engine.tap(arrow.position) is GameAction.ArrowEscaping) {
+        engine.completeEscape(arrowId)
+    }
+}
+check(engine.isComplete())
+```
+
+Post-200 generation thresholds are centralized in `DifficultyConfig` (`CURVED_ARROWS_START_LEVEL = 201`, `OBSTACLES_START_LEVEL = 205`, `SCROLLABLE_SIZE_THRESHOLD = 13`).
+
+---
+
 ## 🛠️ Testing & Verification
 
 JVM unit test suites cover core engine mechanics, models, catalog, and difficulty systems (`app/src/test/java/com/arrowjam/`):
