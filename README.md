@@ -32,8 +32,8 @@ The game features synthesized audio, haptic feedback, handcrafted starter stages
 - **Haptic Feedback**:
   - Calibrated micro-vibrations for clicks, collisions, and victory moments using Android's `Vibrator` / `VibratorManager`.
 - **Adaptive Responsive Design**:
-  - Full support for portrait mobile devices and landscape tablet view (16:9 aspect ratio, e.g., 1920x1080, 1280x800).
-  - Two-pane sidebar layout for widescreen tablets with centered square puzzle board.
+  - Full support for portrait phones and landscape screens (widescreen tablets).
+  - Two-column landscape layout on `HomeScreen` and adaptive grid sizing (`GridCells.Adaptive`) on `LevelSelectScreen`, plus 2D panning with a viewport mini-map on `GameBoard` for `13x13+` puzzles.
 - **Smart Monetization with Robust Fallbacks**:
   - Google Mobile Ads (AdMob) SDK integration (Interstitial and Rewarded ads for hints).
   - Seamless in-app simulated fallback dialogs when running offline or on Amazon Fire OS without Google Play Services.
@@ -119,15 +119,19 @@ com.arrowjam (applicationId: com.stackbyroy.arrowjam)
 
 ## 🛠️ Testing & Verification
 
-JVM unit test suites cover core engine mechanics, models, and difficulty systems (`app/src/test/java/com/arrowjam/`):
+JVM unit test suites cover core engine mechanics, models, catalog, and difficulty systems (`app/src/test/java/com/arrowjam/`):
 * `DomainModelTest.kt`: Tests `Arrow`, `Direction`, `Obstacle`, and `GameState` geometry, scrollability, and star calculations.
-* `CollisionEngineTest.kt`: Tests straight/curved escape paths, border exits, barrier obstacles, and active arrow hit detection.
-* `HintEngineTest.kt`: Tests valid move filtering, obstacle awareness, and optimal hint selection.
-* `LevelValidatorTest.kt`: Tests board bounds, arrow/obstacle overlap rejection, deadlock detection, and wave dependency depth.
+* `CollisionEngineTest.kt`: Tests straight/curved escape paths, border exits, barrier/pillar obstacles, and active arrow hit detection.
+* `HintEngineTest.kt`: Tests valid move filtering, obstacle awareness, curved unlocks, and optimal hint selection.
+* `LevelValidatorTest.kt`: Tests board bounds, arrow/obstacle overlap rejection, deadlock detection, curved routing, and wave dependency depth.
 * `GameEngineTest.kt`: Tests arrow taps, blocked paths, lives/game over, hints, pause/resume, restart, and catalog solvability.
-* `DynamicLevelEngineTest.kt`: Tests procedural level specs, solvability validation, level summaries, and 80% milestone unlocks.
-* `AdvancedPost200DifficultyTest.kt`: Tests curved escape paths, obstacle blocking, deterministic seeds, and post-200/300+ generated levels.
-* `DifficultySystemTest.kt`: Tests `DifficultyConfig` progression/archetype pacing and `DifficultyCalculator` scoring.
+* `LevelCatalogTest.kt`: Tests ID clamping, instance caching, tutorial texts, summary lists, and dynamic difficulty/grid tier boundaries.
+* `LevelGeneratorTest.kt`: Tests deterministic pre-200 generation, star thresholds, extreme-density fallback, and post-200 delegation.
+* `Post200LevelGeneratorTest.kt`: Tests post-200 curved/obstacle thresholds, 1-cell border margins, and `LevelMetadata` consistency.
+* `DynamicLevelEngineTest.kt`: Tests procedural level specs, solvability validation, 400-level summary scaling, and 80% milestone unlocks.
+* `AdvancedPost200DifficultyTest.kt`: Tests curved escape paths, obstacle blocking, deterministic seeds, post-200/300+ generated levels, and end-to-end `GameEngine` play-through.
+* `DifficultySystemTest.kt`: Tests `DifficultyConfig` progression/archetype pacing across all 7 archetypes and `DifficultyCalculator` scoring.
+* `LevelLoggerTest.kt`: Tests `LevelMetadata.toDebugLog()` formatting and JVM-safe telemetry logging.
 
 Run unit tests and Android Lint using (`.\gradlew.bat` on Windows):
 ```bash
