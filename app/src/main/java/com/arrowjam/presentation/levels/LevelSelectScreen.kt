@@ -37,7 +37,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -57,6 +57,7 @@ import com.arrowjam.ui.theme.StarEmpty
 import com.arrowjam.ui.theme.StarGold
 import com.arrowjam.ui.theme.TextPrimary
 import com.arrowjam.ui.theme.TextSecondary
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,7 +78,7 @@ fun LevelSelectScreen(
     val defaultChapter = remember(chaptersCount) {
         ((repository.settings.value.lastPlayedLevel - 1) / 100).coerceIn(0, maxOf(0, chaptersCount - 1))
     }
-    var selectedChapter by remember(chaptersCount) { mutableStateOf(defaultChapter) }
+    var selectedChapter by remember(chaptersCount) { mutableIntStateOf(defaultChapter) }
 
     val displayedItems = remember(levelItems, selectedChapter) {
         if (chaptersCount > 1) {
@@ -314,14 +315,14 @@ fun LevelTile(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = String.format("%02d", item.levelId),
+                    text = String.format(Locale.ROOT, "%02d", item.levelId),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium,
                     color = TextSecondary.copy(alpha = 0.5f)
                 )
             } else {
                 Text(
-                    text = String.format("%02d", item.levelId),
+                    text = String.format(Locale.ROOT, "%02d", item.levelId),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = TextPrimary
