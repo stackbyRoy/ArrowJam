@@ -297,20 +297,13 @@ fun GameBoard(
             val originY = (canvasH - boardHeightPx) / 2f + panOffset.y
 
             // 1. Draw crisp board surface
-            val boardCornerRadius = CornerRadius(24f, 24f)
-            drawRoundRect(
-                color = BoardBackground,
+            drawBorderedRoundRect(
+                fillColor = BoardBackground,
+                borderColor = BorderSubtle,
                 topLeft = Offset(originX, originY),
                 size = Size(boardWidthPx, boardHeightPx),
-                cornerRadius = boardCornerRadius,
-                style = Fill
-            )
-            drawRoundRect(
-                color = BorderSubtle,
-                topLeft = Offset(originX, originY),
-                size = Size(boardWidthPx, boardHeightPx),
-                cornerRadius = boardCornerRadius,
-                style = Stroke(width = 3f)
+                cornerRadius = CornerRadius(24f, 24f),
+                strokeWidth = 3f
             )
 
             // 2. Draw subtle grid dots
@@ -388,22 +381,14 @@ private fun DrawScope.drawObstacle(
     val obsHeight = obstacle.height * cellSize - 6f
     val obsRadius = CornerRadius(cellSize * 0.22f, cellSize * 0.22f)
 
-    // Dark sleek body
-    drawRoundRect(
-        color = Color(0xFF2C323D),
+    // Dark sleek body + crisp subtle border
+    drawBorderedRoundRect(
+        fillColor = Color(0xFF2C323D),
+        borderColor = Color(0xFF474F5E),
         topLeft = Offset(obsLeft, obsTop),
         size = Size(obsWidth, obsHeight),
         cornerRadius = obsRadius,
-        style = Fill
-    )
-
-    // Crisp subtle border
-    drawRoundRect(
-        color = Color(0xFF474F5E),
-        topLeft = Offset(obsLeft, obsTop),
-        size = Size(obsWidth, obsHeight),
-        cornerRadius = obsRadius,
-        style = Stroke(width = 2.5f)
+        strokeWidth = 2.5f
     )
 
     // Core styling based on obstacle type
@@ -457,19 +442,13 @@ private fun DrawScope.drawScrollAffordance(
     val miniMapY = margin
 
     // Mini-map background
-    drawRoundRect(
-        color = Color(0xDDFFFFFF),
+    drawBorderedRoundRect(
+        fillColor = Color(0xDDFFFFFF),
+        borderColor = BorderSubtle,
         topLeft = Offset(miniMapX, miniMapY),
         size = Size(miniMapSize, miniMapSize),
         cornerRadius = CornerRadius(10f, 10f),
-        style = Fill
-    )
-    drawRoundRect(
-        color = BorderSubtle,
-        topLeft = Offset(miniMapX, miniMapY),
-        size = Size(miniMapSize, miniMapSize),
-        cornerRadius = CornerRadius(10f, 10f),
-        style = Stroke(width = 1.5f)
+        strokeWidth = 1.5f
     )
 
     // Current viewport rectangle in mini-map
@@ -486,19 +465,37 @@ private fun DrawScope.drawScrollAffordance(
     val vpX = miniMapX + (miniMapSize - vpW) * normPanX
     val vpY = miniMapY + (miniMapSize - vpH) * normPanY
 
-    drawRoundRect(
-        color = ArrowSelectedBlue.copy(alpha = 0.25f),
+    drawBorderedRoundRect(
+        fillColor = ArrowSelectedBlue.copy(alpha = 0.25f),
+        borderColor = ArrowSelectedBlue,
         topLeft = Offset(vpX, vpY),
         size = Size(vpW, vpH),
         cornerRadius = CornerRadius(4f, 4f),
+        strokeWidth = 1.5f
+    )
+}
+
+private fun DrawScope.drawBorderedRoundRect(
+    fillColor: Color,
+    borderColor: Color,
+    topLeft: Offset,
+    size: Size,
+    cornerRadius: CornerRadius,
+    strokeWidth: Float
+) {
+    drawRoundRect(
+        color = fillColor,
+        topLeft = topLeft,
+        size = size,
+        cornerRadius = cornerRadius,
         style = Fill
     )
     drawRoundRect(
-        color = ArrowSelectedBlue,
-        topLeft = Offset(vpX, vpY),
-        size = Size(vpW, vpH),
-        cornerRadius = CornerRadius(4f, 4f),
-        style = Stroke(width = 1.5f)
+        color = borderColor,
+        topLeft = topLeft,
+        size = size,
+        cornerRadius = cornerRadius,
+        style = Stroke(width = strokeWidth)
     )
 }
 
@@ -711,146 +708,60 @@ private fun DrawScope.drawCrispArrowPath(
 ) {
     val tailNub = cellSize * 0.35f
     val headTipDist = cellSize * 0.42f
+    val halfThick = shaftThickness / 2f
 
-    when (dir) {
+    val shaftRoundRect = when (dir) {
         Direction.RIGHT -> {
-            val shaftLeft = tailCenter.x - tailNub
-            val shaftRight = headCenter.x
-            val shaftTop = tailCenter.y - shaftThickness / 2f
-            val shaftHeight = shaftThickness
-            val shaftWidth = max(shaftRight - shaftLeft, 0f)
-
-            val shaftPath = Path().apply {
-                addRoundRect(
-                    RoundRect(
-                        rect = Rect(shaftLeft, shaftTop, shaftLeft + shaftWidth, shaftTop + shaftHeight),
-                        topLeft = cornerRadius,
-                        bottomLeft = cornerRadius,
-                        topRight = CornerRadius.Zero,
-                        bottomRight = CornerRadius.Zero
-                    )
-                )
-            }
-            drawPath(shaftPath, color = color)
-
-            val tipX = headCenter.x + headTipDist
-            val tipY = headCenter.y
-            val baseLeft = headCenter.x
-            val baseTop = headCenter.y - headWidth / 2f
-            val baseBottom = headCenter.y + headWidth / 2f
-
-            val headPath = Path().apply {
-                moveTo(baseLeft, baseTop)
-                lineTo(tipX, tipY)
-                lineTo(baseLeft, baseBottom)
-                close()
-            }
-            drawPath(headPath, color = color)
+            val left = tailCenter.x - tailNub
+            val width = max(headCenter.x - left, 0f)
+            RoundRect(
+                rect = Rect(left, tailCenter.y - halfThick, left + width, tailCenter.y + halfThick),
+                topLeft = cornerRadius,
+                bottomLeft = cornerRadius
+            )
         }
-
         Direction.LEFT -> {
-            val shaftRight = tailCenter.x + tailNub
-            val shaftLeft = headCenter.x
-            val shaftTop = tailCenter.y - shaftThickness / 2f
-            val shaftHeight = shaftThickness
-            val shaftWidth = max(shaftRight - shaftLeft, 0f)
-
-            val shaftPath = Path().apply {
-                addRoundRect(
-                    RoundRect(
-                        rect = Rect(shaftLeft, shaftTop, shaftLeft + shaftWidth, shaftTop + shaftHeight),
-                        topRight = cornerRadius,
-                        bottomRight = cornerRadius,
-                        topLeft = CornerRadius.Zero,
-                        bottomLeft = CornerRadius.Zero
-                    )
-                )
-            }
-            drawPath(shaftPath, color = color)
-
-            val tipX = headCenter.x - headTipDist
-            val tipY = headCenter.y
-            val baseRight = headCenter.x
-            val baseTop = headCenter.y - headWidth / 2f
-            val baseBottom = headCenter.y + headWidth / 2f
-
-            val headPath = Path().apply {
-                moveTo(baseRight, baseTop)
-                lineTo(tipX, tipY)
-                lineTo(baseRight, baseBottom)
-                close()
-            }
-            drawPath(headPath, color = color)
+            val left = headCenter.x
+            val width = max((tailCenter.x + tailNub) - left, 0f)
+            RoundRect(
+                rect = Rect(left, tailCenter.y - halfThick, left + width, tailCenter.y + halfThick),
+                topRight = cornerRadius,
+                bottomRight = cornerRadius
+            )
         }
-
         Direction.DOWN -> {
-            val shaftTop = tailCenter.y - tailNub
-            val shaftBottom = headCenter.y
-            val shaftLeft = tailCenter.x - shaftThickness / 2f
-            val shaftWidth = shaftThickness
-            val shaftHeight = max(shaftBottom - shaftTop, 0f)
-
-            val shaftPath = Path().apply {
-                addRoundRect(
-                    RoundRect(
-                        rect = Rect(shaftLeft, shaftTop, shaftLeft + shaftWidth, shaftBottom),
-                        topLeft = cornerRadius,
-                        topRight = cornerRadius,
-                        bottomLeft = CornerRadius.Zero,
-                        bottomRight = CornerRadius.Zero
-                    )
-                )
-            }
-            drawPath(shaftPath, color = color)
-
-            val tipX = headCenter.x
-            val tipY = headCenter.y + headTipDist
-            val baseTopY = headCenter.y
-            val baseLeft = headCenter.x - headWidth / 2f
-            val baseRight = headCenter.x + headWidth / 2f
-
-            val headPath = Path().apply {
-                moveTo(baseLeft, baseTopY)
-                lineTo(tipX, tipY)
-                lineTo(baseRight, baseTopY)
-                close()
-            }
-            drawPath(headPath, color = color)
+            val top = tailCenter.y - tailNub
+            val bottom = max(headCenter.y, top)
+            RoundRect(
+                rect = Rect(tailCenter.x - halfThick, top, tailCenter.x + halfThick, bottom),
+                topLeft = cornerRadius,
+                topRight = cornerRadius
+            )
         }
-
         Direction.UP -> {
-            val shaftBottom = tailCenter.y + tailNub
-            val shaftTop = headCenter.y
-            val shaftLeft = tailCenter.x - shaftThickness / 2f
-            val shaftWidth = shaftThickness
-            val shaftHeight = max(shaftBottom - shaftTop, 0f)
-
-            val shaftPath = Path().apply {
-                addRoundRect(
-                    RoundRect(
-                        rect = Rect(shaftLeft, shaftTop, shaftLeft + shaftWidth, shaftBottom),
-                        bottomLeft = cornerRadius,
-                        bottomRight = cornerRadius,
-                        topLeft = CornerRadius.Zero,
-                        topRight = CornerRadius.Zero
-                    )
-                )
-            }
-            drawPath(shaftPath, color = color)
-
-            val tipX = headCenter.x
-            val tipY = headCenter.y - headTipDist
-            val baseBottomY = headCenter.y
-            val baseLeft = headCenter.x - headWidth / 2f
-            val baseRight = headCenter.x + headWidth / 2f
-
-            val headPath = Path().apply {
-                moveTo(baseLeft, baseBottomY)
-                lineTo(tipX, tipY)
-                lineTo(baseRight, baseBottomY)
-                close()
-            }
-            drawPath(headPath, color = color)
+            val top = headCenter.y
+            val bottom = max(tailCenter.y + tailNub, top)
+            RoundRect(
+                rect = Rect(tailCenter.x - halfThick, top, tailCenter.x + halfThick, bottom),
+                bottomLeft = cornerRadius,
+                bottomRight = cornerRadius
+            )
         }
     }
+
+    drawPath(Path().apply { addRoundRect(shaftRoundRect) }, color = color)
+
+    val tipX = headCenter.x + dir.dx * headTipDist
+    val tipY = headCenter.y + dir.dy * headTipDist
+    val perpDx = -dir.dy
+    val perpDy = dir.dx
+    val baseHalf = headWidth / 2f
+
+    val headPath = Path().apply {
+        moveTo(headCenter.x + perpDx * baseHalf, headCenter.y + perpDy * baseHalf)
+        lineTo(tipX, tipY)
+        lineTo(headCenter.x - perpDx * baseHalf, headCenter.y - perpDy * baseHalf)
+        close()
+    }
+    drawPath(headPath, color = color)
 }
