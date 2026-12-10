@@ -19,6 +19,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
+/**
+ * Coordinates puzzle gameplay state, timers, hint prompts, and level completion side effects.
+ */
 class GameViewModel(
     private val repository: GameRepository,
     private val soundPlayer: SoundEffectsPlayer,
@@ -63,6 +66,7 @@ class GameViewModel(
         }
     }
 
+    /** Loads [levelId] into [GameEngine] and restarts the elapsed timer unless already playing it. */
     fun loadLevel(levelId: Int) {
         if (_gameState.value.levelId == levelId && _gameState.value.arrows.isNotEmpty() && _gameState.value.status == GameStatus.PLAYING) {
             return
@@ -89,6 +93,7 @@ class GameViewModel(
         }
     }
 
+    /** Dispatches a board cell tap to [GameEngine] and plays feedback audio/haptics. */
     fun handleTap(position: GridPosition) {
         if (_gameState.value.status != GameStatus.PLAYING) return
 
@@ -118,6 +123,7 @@ class GameViewModel(
         }
     }
 
+    /** Marks an escaping arrow animation as finished and triggers level win handling if cleared. */
     fun handleEscapeComplete(arrowId: Int) {
         val action = engine.completeEscape(arrowId)
         _gameState.value = engine.state
@@ -127,11 +133,13 @@ class GameViewModel(
         }
     }
 
+    /** Clears blocked-arrow shake status after its collision animation completes. */
     fun handleShakeComplete(arrowId: Int) {
         engine.clearShake(arrowId)
         _gameState.value = engine.state
     }
 
+    /** Consumes an available hint or opens the rewarded-ad prompt when hints are exhausted. */
     fun onHintClicked() {
         if (repository.getHintsRemaining() > 0) {
             val used = repository.useHint()
@@ -149,6 +157,7 @@ class GameViewModel(
         _showRewardedAdPrompt.value = false
     }
 
+    /** Grants one rewarded hint and highlights the best move after ad completion. */
     fun onRewardedAdCompleted() {
         _showRewardedAdPrompt.value = false
         // Award 1 hint and immediately trigger it on the board
@@ -181,6 +190,7 @@ class GameViewModel(
         _newLevelsUnlockedNotification.value = null
     }
 
+    /** Restarts the active level from scratch and resets the session timer. */
     fun restartLevel() {
         timerJob?.cancel()
         val newState = engine.restart(repository.getHintsRemaining())
@@ -189,11 +199,13 @@ class GameViewModel(
         startTimer()
     }
 
+    /** Pauses the active puzzle session. */
     fun pauseGame() {
         engine.pause()
         _gameState.value = engine.state
     }
 
+    /** Resumes a paused puzzle session. */
     fun resumeGame() {
         engine.resume()
         _gameState.value = engine.state

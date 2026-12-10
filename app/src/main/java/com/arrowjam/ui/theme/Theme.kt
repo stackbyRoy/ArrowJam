@@ -32,6 +32,9 @@ private val LightColorScheme = lightColorScheme(
     onSurface = TextPrimary
 )
 
+/**
+ * Applies Arrow Jam's Material 3 light color scheme to [content].
+ */
 @Composable
 fun ArrowJamTheme(content: @Composable () -> Unit) {
     MaterialTheme(

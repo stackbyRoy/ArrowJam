@@ -32,6 +32,9 @@ import com.arrowjam.presentation.settings.SettingsDialog
 import com.arrowjam.presentation.splash.SplashScreen
 import com.arrowjam.ui.theme.ArrowJamTheme
 
+/**
+ * Top-level navigation destinations within the Arrow Jam UI.
+ */
 sealed interface Screen {
     data object Splash : Screen
     data object Home : Screen
@@ -39,6 +42,9 @@ sealed interface Screen {
     data class Game(val levelId: Int) : Screen
 }
 
+/**
+ * Single-activity entry point wiring persistence, audio/haptics, connectivity checks, and Compose UI.
+ */
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -68,6 +74,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/**
+ * Root composable hosting connectivity gating, screen crossfade transitions, settings, and fallback ad overlays.
+ */
 @Composable
 fun ArrowJamApp(
     repository: GameRepository,
