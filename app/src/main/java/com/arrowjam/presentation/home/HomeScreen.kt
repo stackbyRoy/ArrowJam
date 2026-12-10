@@ -19,14 +19,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
@@ -41,14 +39,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.IntOffset
-import com.arrowjam.R
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.arrowjam.R
 import com.arrowjam.ui.theme.BackgroundLight
-import com.arrowjam.ui.theme.BorderSubtle
-import com.arrowjam.ui.theme.CardSurface
 import com.arrowjam.ui.theme.PrimaryBlue
 import com.arrowjam.ui.theme.TextPrimary
 import com.arrowjam.ui.theme.TextSecondary
@@ -108,30 +106,15 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // Left Column: Floating Animated Logo
-                    Box(
-                        modifier = Modifier
-                            .size(240.dp)
-                            .offset { IntOffset(0, (floatAnim.value * 12f).toInt()) },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(200.dp)
-                                .shadow(
-                                    elevation = 20.dp,
-                                    shape = RoundedCornerShape(44.dp),
-                                    spotColor = PrimaryBlue.copy(alpha = 0.25f),
-                                    ambientColor = PrimaryBlue.copy(alpha = 0.10f)
-                                )
-                                .clip(RoundedCornerShape(44.dp))
-                        ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.app_logo),
-                                contentDescription = "Arrow Jam Logo",
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        }
-                    }
+                    HomeFloatingLogo(
+                        floatValue = floatAnim.value,
+                        containerSize = 240.dp,
+                        logoSize = 200.dp,
+                        cornerRadius = 44.dp,
+                        elevation = 20.dp,
+                        spotAlpha = 0.25f,
+                        ambientAlpha = 0.10f
+                    )
 
                     Spacer(modifier = Modifier.width(48.dp))
 
@@ -143,68 +126,15 @@ fun HomeScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
-                        Text(
-                            text = "ARROW JAM",
-                            fontSize = 38.sp,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 4.sp,
-                            color = TextPrimary
-                        )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        Text(
-                            text = "Untangle. Tap. Escape.",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Medium,
-                            letterSpacing = 1.sp,
-                            color = TextSecondary
-                        )
+                        HomeTitleHeader(titleFontSize = 38.sp, taglineTopSpacing = 8.dp)
 
                         Spacer(modifier = Modifier.height(28.dp))
 
-                        Button(
-                            onClick = { onContinueGame(lastPlayedLevel) },
-                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue),
-                            shape = RoundedCornerShape(18.dp),
-                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(56.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.PlayArrow,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(24.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = if (lastPlayedLevel <= 1) "PLAY" else "CONTINUE LEVEL $lastPlayedLevel",
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 1.sp,
-                                color = Color.White
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        OutlinedButton(
-                            onClick = onOpenLevels,
-                            shape = RoundedCornerShape(18.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(52.dp)
-                        ) {
-                            Text(
-                                text = "ALL LEVELS",
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                letterSpacing = 1.sp,
-                                color = TextPrimary
-                            )
-                        }
+                        HomeActionButtons(
+                            lastPlayedLevel = lastPlayedLevel,
+                            onContinueGame = onContinueGame,
+                            onOpenLevels = onOpenLevels
+                        )
                     }
                 }
             } else {
@@ -221,102 +151,145 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.height(30.dp))
 
                     // Logo & Tagline
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = "ARROW JAM",
-                            fontSize = 36.sp,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 4.sp,
-                            color = TextPrimary
-                        )
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        Text(
-                            text = "Untangle. Tap. Escape.",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Medium,
-                            letterSpacing = 1.sp,
-                            color = TextSecondary
-                        )
-                    }
+                    HomeTitleHeader(titleFontSize = 36.sp, taglineTopSpacing = 10.dp)
 
                     // Decorative Interactive Animated Hero Graphic
-                    Box(
-                        modifier = Modifier
-                            .size(200.dp)
-                            .offset { IntOffset(0, (floatAnim.value * 12f).toInt()) },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(170.dp)
-                                .shadow(
-                                    elevation = 16.dp,
-                                    shape = RoundedCornerShape(38.dp),
-                                    spotColor = PrimaryBlue.copy(alpha = 0.22f),
-                                    ambientColor = PrimaryBlue.copy(alpha = 0.08f)
-                                )
-                                .clip(RoundedCornerShape(38.dp))
-                        ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.app_logo),
-                                contentDescription = "Arrow Jam Logo",
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        }
-                    }
+                    HomeFloatingLogo(
+                        floatValue = floatAnim.value,
+                        containerSize = 200.dp,
+                        logoSize = 170.dp,
+                        cornerRadius = 38.dp,
+                        elevation = 16.dp,
+                        spotAlpha = 0.22f,
+                        ambientAlpha = 0.08f
+                    )
 
                     // Action Buttons
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Button(
-                            onClick = { onContinueGame(lastPlayedLevel) },
-                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue),
-                            shape = RoundedCornerShape(18.dp),
-                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(56.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.PlayArrow,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(24.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = if (lastPlayedLevel <= 1) "PLAY" else "CONTINUE LEVEL $lastPlayedLevel",
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 1.sp,
-                                color = Color.White
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        OutlinedButton(
-                            onClick = onOpenLevels,
-                            shape = RoundedCornerShape(18.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(52.dp)
-                        ) {
-                            Text(
-                                text = "ALL LEVELS",
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                letterSpacing = 1.sp,
-                                color = TextPrimary
-                            )
-                        }
-                    }
+                    HomeActionButtons(
+                        lastPlayedLevel = lastPlayedLevel,
+                        onContinueGame = onContinueGame,
+                        onOpenLevels = onOpenLevels
+                    )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun HomeTitleHeader(
+    titleFontSize: TextUnit,
+    taglineTopSpacing: Dp
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = "ARROW JAM",
+            fontSize = titleFontSize,
+            fontWeight = FontWeight.Black,
+            letterSpacing = 4.sp,
+            color = TextPrimary
+        )
+
+        Spacer(modifier = Modifier.height(taglineTopSpacing))
+
+        Text(
+            text = "Untangle. Tap. Escape.",
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium,
+            letterSpacing = 1.sp,
+            color = TextSecondary
+        )
+    }
+}
+
+@Composable
+private fun HomeFloatingLogo(
+    floatValue: Float,
+    containerSize: Dp,
+    logoSize: Dp,
+    cornerRadius: Dp,
+    elevation: Dp,
+    spotAlpha: Float,
+    ambientAlpha: Float
+) {
+    Box(
+        modifier = Modifier
+            .size(containerSize)
+            .offset { IntOffset(0, (floatValue * 12f).toInt()) },
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(logoSize)
+                .shadow(
+                    elevation = elevation,
+                    shape = RoundedCornerShape(cornerRadius),
+                    spotColor = PrimaryBlue.copy(alpha = spotAlpha),
+                    ambientColor = PrimaryBlue.copy(alpha = ambientAlpha)
+                )
+                .clip(RoundedCornerShape(cornerRadius))
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.app_logo),
+                contentDescription = "Arrow Jam Logo",
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeActionButtons(
+    lastPlayedLevel: Int,
+    onContinueGame: (Int) -> Unit,
+    onOpenLevels: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Button(
+            onClick = { onContinueGame(lastPlayedLevel) },
+            colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue),
+            shape = RoundedCornerShape(18.dp),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.PlayArrow,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(24.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = if (lastPlayedLevel <= 1) "PLAY" else "CONTINUE LEVEL $lastPlayedLevel",
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.sp,
+                color = Color.White
+            )
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        OutlinedButton(
+            onClick = onOpenLevels,
+            shape = RoundedCornerShape(18.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+        ) {
+            Text(
+                text = "ALL LEVELS",
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 1.sp,
+                color = TextPrimary
+            )
         }
     }
 }
