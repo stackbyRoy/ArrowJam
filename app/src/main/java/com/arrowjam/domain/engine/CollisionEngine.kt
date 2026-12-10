@@ -6,6 +6,9 @@ import com.arrowjam.domain.model.ArrowStatus
 import com.arrowjam.domain.model.GridPosition
 import com.arrowjam.domain.model.Obstacle
 
+/**
+ * Computes arrow escape trajectories, checks arrow/obstacle collisions, and resolves grid hit-testing.
+ */
 class CollisionEngine {
 
     /**

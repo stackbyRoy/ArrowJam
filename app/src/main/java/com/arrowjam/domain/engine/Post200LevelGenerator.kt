@@ -32,6 +32,10 @@ class Post200LevelGenerator(
     private val validator: LevelValidator = LevelValidator(collisionEngine)
 ) {
 
+    /**
+     * Deterministically generates a validated post-200 [Level] for [id] using [DifficultyConfig]
+     * budgets, falling back to [generateDeterministicFallback] if random attempts do not converge.
+     */
     fun generateLevel(
         id: Int,
         name: String,

@@ -4,6 +4,9 @@ import com.arrowjam.domain.model.ArrowState
 import com.arrowjam.domain.model.ArrowStatus
 import com.arrowjam.domain.model.Obstacle
 
+/**
+ * Evaluates movable arrows on the board and selects hints that maximize follow-up clearances.
+ */
 class HintEngine(
     private val collisionEngine: CollisionEngine = CollisionEngine()
 ) {

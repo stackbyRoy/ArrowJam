@@ -26,6 +26,9 @@ object LevelCatalog {
     private val generator = com.arrowjam.domain.engine.LevelGenerator()
     private val levelCache = ConcurrentHashMap<Int, Level>()
 
+    /**
+     * Blueprint parameters for generating a procedural level up to level 200.
+     */
     data class LevelSpec(
         val id: Int,
         val name: String,
@@ -193,6 +196,7 @@ object LevelCatalog {
         )
     }
 
+    /** Summaries for the base 100 catalog levels (levels 1–9 handcrafted, 10–100 procedural). */
     val base100Summaries: List<LevelSummary> = listOf(
         LevelSummary(1, "First Flight", "Tutorial"),
         LevelSummary(2, "The Crossroads", "Tutorial"),
@@ -219,6 +223,7 @@ object LevelCatalog {
         return base100Summaries + extra
     }
 
+    /** Summaries for the base 100 catalog levels. */
     val allLevelSummaries: List<LevelSummary>
         get() = base100Summaries
 
@@ -246,6 +251,7 @@ object LevelCatalog {
         }
     }
 
+    /** Materializes and returns all base 100 catalog levels. */
     val levels: List<Level>
         get() = (1..totalLevels).mapNotNull { getLevel(it) }
 
