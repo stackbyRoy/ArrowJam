@@ -134,4 +134,48 @@ class CollisionEngineTest {
         assertNull(collisionEngine.findArrowAt(GridPosition(4, 1), allArrows))
         assertNull(collisionEngine.findArrowAt(GridPosition(0, 0), allArrows))
     }
+
+    @Test
+    fun testBlockedAndHighlightedArrowsStillParticipateInCollisionsAndEscapes() {
+        val highlighted = ArrowState(
+            Arrow(1, GridPosition(1, 0), length = 2, direction = Direction.RIGHT),
+            ArrowStatus.HIGHLIGHTED
+        )
+        val blockedBlocker = ArrowState(
+            Arrow(2, GridPosition(1, 3), length = 2, direction = Direction.DOWN),
+            ArrowStatus.BLOCKED
+        )
+
+        assertFalse(
+            "BLOCKED arrow occupying escape corridor must still block target",
+            collisionEngine.canEscape(highlighted, listOf(highlighted, blockedBlocker), 5, 5)
+        )
+        assertTrue(
+            "HIGHLIGHTED arrow with clear path should still be able to escape",
+            collisionEngine.canEscape(highlighted, listOf(highlighted), 5, 5)
+        )
+        assertEquals(highlighted, collisionEngine.findArrowAt(GridPosition(1, 1), listOf(highlighted)))
+        assertEquals(blockedBlocker, collisionEngine.findArrowAt(GridPosition(2, 3), listOf(blockedBlocker)))
+    }
+
+    @Test
+    fun testCurvedArrowBlockedOnPostTurnLegByPillarOrArrow() {
+        val curved = Arrow(
+            id = 1,
+            position = GridPosition(2, 1),
+            length = 2,
+            direction = Direction.RIGHT,
+            curve = CurveConfig(TurnDirection.COUNTER_CLOCKWISE, turnOffset = 2)
+        )
+        // Head is at (2, 2); turning COUNTER_CLOCKWISE from RIGHT goes UP -> (1, 2), (0, 2)
+        val pillarOnLeg = Obstacle(1, GridPosition(0, 2), type = ObstacleType.PILLAR)
+        val state = ArrowState(curved)
+
+        assertFalse(
+            collisionEngine.canEscape(state, listOf(state), boardWidth = 5, boardHeight = 5, obstacles = listOf(pillarOnLeg))
+        )
+        assertTrue(
+            collisionEngine.canEscape(state, listOf(state), boardWidth = 5, boardHeight = 5, obstacles = emptyList())
+        )
+    }
 }
