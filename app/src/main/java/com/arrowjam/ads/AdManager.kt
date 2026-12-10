@@ -22,12 +22,19 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/**
+ * Identifies which simulated in-app fallback ad dialog is active when AdMob cannot be displayed.
+ */
 enum class FallbackAdType {
     NONE,
     INTERSTITIAL,
     REWARDED
 }
 
+/**
+ * Coordinates AdMob interstitial and rewarded ads with an in-app fallback dialog when Google Play Services
+ * is unavailable (e.g. Amazon Fire OS) or an ad fails to load/display.
+ */
 class AdManager private constructor() {
 
     private var interstitialAd: InterstitialAd? = null
@@ -57,6 +64,9 @@ class AdManager private constructor() {
         }
     }
 
+    /**
+     * Detects AdMob availability off the main thread and initializes/preloads ads when supported.
+     */
     fun initialize(context: Context) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
@@ -85,6 +95,7 @@ class AdManager private constructor() {
         }
     }
 
+    /** Preloads an interstitial ad if AdMob is supported and no ad is currently cached or loading. */
     fun loadInterstitial(context: Context) {
         if (!isAdMobSupported) return
         if (interstitialAd != null || isInterstitialLoading) return
@@ -115,6 +126,10 @@ class AdManager private constructor() {
         }
     }
 
+    /**
+     * Displays a loaded AdMob interstitial ad or falls back to an in-app interstitial overlay,
+     * invoking [onDismiss] once dismissed.
+     */
     fun showInterstitial(
         activity: Activity,
         onDismiss: () -> Unit
@@ -152,6 +167,7 @@ class AdManager private constructor() {
         }
     }
 
+    /** Preloads a rewarded ad if AdMob is supported and no ad is currently cached or loading. */
     fun loadRewarded(context: Context) {
         if (!isAdMobSupported) return
         if (rewardedAd != null || isRewardedLoading) return
@@ -182,6 +198,10 @@ class AdManager private constructor() {
         }
     }
 
+    /**
+     * Displays a loaded AdMob rewarded ad or falls back to an in-app rewarded overlay, invoking
+     * [onRewardEarned] when the reward is granted and [onDismiss] on close.
+     */
     fun showRewarded(
         activity: Activity,
         onRewardEarned: () -> Unit,
@@ -227,6 +247,9 @@ class AdManager private constructor() {
         }
     }
 
+    /**
+     * Closes the active fallback ad dialog and dispatches pending reward/dismiss callbacks.
+     */
     fun dismissFallbackAd(rewardEarned: Boolean = false) {
         if (rewardEarned) {
             pendingRewardCallback?.invoke()

@@ -7,6 +7,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+/**
+ * User preferences snapshot exposed as reactive state.
+ */
 data class SettingsState(
     val soundEnabled: Boolean = true,
     val hapticsEnabled: Boolean = true,
@@ -14,6 +17,9 @@ data class SettingsState(
     val lastPlayedLevel: Int = 1
 )
 
+/**
+ * Side effects produced after recording a level completion.
+ */
 data class LevelCompletionEffect(
     val shouldShowInterstitialAd: Boolean,
     val hintsRestored: Boolean,
@@ -22,6 +28,9 @@ data class LevelCompletionEffect(
     val newTotalLevels: Int = 100
 )
 
+/**
+ * Manages persisted user settings, hint inventory, and unlocked level progression in [SharedPreferences].
+ */
 class UserPreferences(context: Context) {
 
     private val prefs: SharedPreferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -65,6 +74,7 @@ class UserPreferences(context: Context) {
 
     fun getHintsRemaining(): Int = _hintsRemaining.value
 
+    /** Attempts to consume one hint, returning `true` if a hint was available. */
     fun useHint(): Boolean {
         val current = _hintsRemaining.value
         if (current > 0) {
@@ -76,6 +86,7 @@ class UserPreferences(context: Context) {
         return false
     }
 
+    /** Grants [amount] hints and updates persisted hint inventory. */
     fun addHint(amount: Int = 1) {
         val newCount = _hintsRemaining.value + amount
         prefs.edit { putInt(KEY_HINTS_REMAINING, newCount) }

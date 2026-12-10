@@ -6,6 +6,9 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
+/**
+ * Persistence contract for storing and querying player level completion stats.
+ */
 interface LevelDao {
     fun getProgress(levelId: Int): LevelProgressEntity?
     fun getAllProgress(): List<LevelProgressEntity>
@@ -14,6 +17,9 @@ interface LevelDao {
     fun getCompletedCount(): Int
 }
 
+/**
+ * SQLite-backed implementation of [LevelDao] managing the `level_progress` table.
+ */
 class ArrowJamDbHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION), LevelDao {
 
     companion object {
@@ -46,6 +52,7 @@ class ArrowJamDbHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NA
         onCreate(db)
     }
 
+    /** Returns the saved progress row for [levelId], or `null` if not yet recorded. */
     override fun getProgress(levelId: Int): LevelProgressEntity? {
         val db = readableDatabase
         val cursor = db.query(
@@ -62,6 +69,7 @@ class ArrowJamDbHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NA
         }
     }
 
+    /** Returns all saved progress entries ordered by ascending level ID. */
     override fun getAllProgress(): List<LevelProgressEntity> {
         val db = readableDatabase
         val list = mutableListOf<LevelProgressEntity>()
@@ -86,6 +94,9 @@ class ArrowJamDbHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NA
         )
     }
 
+    /**
+     * Upserts progress for [entity.levelId], keeping best stars, lowest moves/time, and sticky completion state.
+     */
     override fun saveProgress(entity: LevelProgressEntity) {
         val db = writableDatabase
         val existing = getProgress(entity.levelId)
@@ -113,6 +124,7 @@ class ArrowJamDbHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NA
         db.insertWithOnConflict(TABLE_PROGRESS, null, values, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
+    /** Returns the sum of earned stars across all recorded levels. */
     override fun getTotalStars(): Int {
         val db = readableDatabase
         val cursor = db.rawQuery("SELECT SUM($COL_STARS) FROM $TABLE_PROGRESS", null)
@@ -121,6 +133,7 @@ class ArrowJamDbHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NA
         }
     }
 
+    /** Returns the total number of levels marked completed. */
     override fun getCompletedCount(): Int {
         val db = readableDatabase
         val cursor = db.rawQuery("SELECT COUNT(*) FROM $TABLE_PROGRESS WHERE $COL_COMPLETED = 1", null)

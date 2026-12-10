@@ -8,6 +8,9 @@ import com.arrowjam.domain.level.LevelCatalog
 import com.arrowjam.domain.model.Level
 import kotlinx.coroutines.flow.StateFlow
 
+/**
+ * UI projection combining a level's catalog metadata with its unlock and completion status.
+ */
 data class LevelItemUiModel(
     val levelId: Int,
     val levelName: String,
@@ -19,6 +22,9 @@ data class LevelItemUiModel(
     val bestTimeSeconds: Long?
 )
 
+/**
+ * Coordinates level definitions, player progress persistence, and user preferences.
+ */
 class GameRepository(
     private val levelDao: LevelDao,
     private val userPreferences: UserPreferences
@@ -37,6 +43,10 @@ class GameRepository(
 
     fun getCompletedLevelCount(): Int = levelDao.getCompletedCount()
 
+    /**
+     * Combines unlocked level summaries with stored progress; levels 1–300 are playable immediately,
+     * and higher levels unlock sequentially after the previous level is completed.
+     */
     fun getAllLevelsWithProgress(): List<LevelItemUiModel> {
         val allProgress = levelDao.getAllProgress().associateBy { it.levelId }
         val maxLevels = userPreferences.getMaxUnlockedLevels()
@@ -65,6 +75,9 @@ class GameRepository(
         return LevelCatalog.getLevel(id)
     }
 
+    /**
+     * Persists completion stats for [levelId], updates last-played level, and returns milestone/ad effects.
+     */
     fun recordLevelCompletion(
         levelId: Int,
         stars: Int,
