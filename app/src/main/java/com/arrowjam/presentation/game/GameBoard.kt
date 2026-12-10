@@ -55,6 +55,34 @@ import com.arrowjam.ui.theme.BorderSubtle
 import com.arrowjam.ui.theme.GridColor
 import kotlin.math.max
 
+private data class BoardGeometry(
+    val cellSize: Float,
+    val boardWidthPx: Float,
+    val boardHeightPx: Float
+)
+
+private fun calculateBoardGeometry(
+    canvasW: Float,
+    canvasH: Float,
+    cols: Int,
+    rows: Int,
+    isScrollable: Boolean,
+    minComfortableCellPx: Float
+): BoardGeometry {
+    val boardSide = minOf(canvasW, canvasH)
+    val maxDim = max(cols, rows)
+    val cellSize = if (isScrollable) {
+        maxOf(boardSide / maxDim, minComfortableCellPx)
+    } else {
+        boardSide / maxDim
+    }
+    return BoardGeometry(
+        cellSize = cellSize,
+        boardWidthPx = cols * cellSize,
+        boardHeightPx = rows * cellSize
+    )
+}
+
 class ArrowAnimationState(
     val escapeProgress: Animatable<Float, *>,
     val shakeOffset: Animatable<Float, *>
@@ -167,21 +195,21 @@ fun GameBoard(
 
                             val canvasW = size.width.toFloat()
                             val canvasH = size.height.toFloat()
-                            val boardSide = minOf(canvasW, canvasH)
                             val state = currentGameState
                             val cols = state.gridWidth
                             val rows = state.gridHeight
-                            val maxDim = max(cols, rows)
-
                             val minComfortableCellPx = with(density) { 42.dp.toPx() }
-                            val cellSize = if (state.isScrollable) {
-                                maxOf(boardSide / maxDim, minComfortableCellPx)
-                            } else {
-                                boardSide / maxDim
-                            }
-
-                            val boardWidthPx = cols * cellSize
-                            val boardHeightPx = rows * cellSize
+                            val geometry = calculateBoardGeometry(
+                                canvasW = canvasW,
+                                canvasH = canvasH,
+                                cols = cols,
+                                rows = rows,
+                                isScrollable = state.isScrollable,
+                                minComfortableCellPx = minComfortableCellPx
+                            )
+                            val cellSize = geometry.cellSize
+                            val boardWidthPx = geometry.boardWidthPx
+                            val boardHeightPx = geometry.boardHeightPx
                             val maxPanX = if (state.isScrollable) maxOf(0f, (boardWidthPx - canvasW) / 2f + with(density) { 24.dp.toPx() }) else 0f
                             val maxPanY = if (state.isScrollable) maxOf(0f, (boardHeightPx - canvasH) / 2f + with(density) { 24.dp.toPx() }) else 0f
 
@@ -205,11 +233,7 @@ fun GameBoard(
 
                                         if (directRow in 0 until rows && directCol in 0 until cols) {
                                             val targetPos = GridPosition(directRow, directCol)
-                                            targetArrow = state.arrows.firstOrNull { arrowState ->
-                                                arrowState.status != ArrowStatus.REMOVED &&
-                                                arrowState.status != ArrowStatus.ESCAPING &&
-                                                arrowState.arrow.occupiedCells.contains(targetPos)
-                                            }
+                                            targetArrow = collisionEngine.findArrowAt(targetPos, state.arrows)
                                         }
 
                                         if (targetArrow == null) {
@@ -256,20 +280,19 @@ fun GameBoard(
         ) {
             val canvasW = size.width
             val canvasH = size.height
-            val boardSide = minOf(canvasW, canvasH)
             val cols = gameState.gridWidth
             val rows = gameState.gridHeight
-            val maxDim = max(cols, rows)
-
-            val minComfortableCellPx = 42.dp.toPx()
-            val cellSize = if (gameState.isScrollable) {
-                maxOf(boardSide / maxDim, minComfortableCellPx)
-            } else {
-                boardSide / maxDim
-            }
-
-            val boardWidthPx = cols * cellSize
-            val boardHeightPx = rows * cellSize
+            val geometry = calculateBoardGeometry(
+                canvasW = canvasW,
+                canvasH = canvasH,
+                cols = cols,
+                rows = rows,
+                isScrollable = gameState.isScrollable,
+                minComfortableCellPx = 42.dp.toPx()
+            )
+            val cellSize = geometry.cellSize
+            val boardWidthPx = geometry.boardWidthPx
+            val boardHeightPx = geometry.boardHeightPx
             val originX = (canvasW - boardWidthPx) / 2f + panOffset.x
             val originY = (canvasH - boardHeightPx) / 2f + panOffset.y
 
