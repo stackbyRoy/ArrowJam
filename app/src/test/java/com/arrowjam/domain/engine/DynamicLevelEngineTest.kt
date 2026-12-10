@@ -121,4 +121,21 @@ class DynamicLevelEngineTest {
         assertTrue(unlocked160)
         assertEquals(300, newMax160)
     }
+
+    @Test
+    fun testPreAndPost200BoundaryLevelsAreValidAndSummariesScalePast300() {
+        val boundaryIds = listOf(175, 199, 200, 225, 275, 325)
+        for (id in boundaryIds) {
+            val level = LevelCatalog.getLevel(id)
+            assertNotNull("Level $id should be generated", level)
+            val result = validator.validate(level!!)
+            assertTrue("Level $id must be solvable: ${result.errorMessage}", result.isValid)
+            assertEquals(level.arrows.size, result.solutionOrder.size)
+        }
+
+        val expanded400 = LevelCatalog.getAllLevelSummaries(400)
+        assertEquals(400, expanded400.size)
+        assertEquals("Mythic", expanded400[299].difficulty)
+        assertEquals("Ascendant", expanded400[300].difficulty)
+    }
 }
