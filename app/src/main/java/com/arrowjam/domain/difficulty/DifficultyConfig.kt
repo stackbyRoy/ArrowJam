@@ -12,14 +12,21 @@ import kotlin.math.roundToInt
 object DifficultyConfig {
 
     // Milestone thresholds
+    /** Highest level ID handled by the baseline generator before switching to [com.arrowjam.domain.engine.Post200LevelGenerator]. */
     const val POST_200_THRESHOLD: Int = 200
+    /** First level ID where curved arrow trajectories may be generated. */
     const val CURVED_ARROWS_START_LEVEL: Int = 201
+    /** First level ID where immovable board obstacles may be placed. */
     const val OBSTACLES_START_LEVEL: Int = 205
+    /** Progression milestone marking when scrollable board sizes begin appearing. */
     const val SCROLLABLE_BOARDS_START_LEVEL: Int = 220
 
     // Board size limits
+    /** Minimum grid width/height for generated post-200 boards. */
     const val MIN_POST_200_BOARD_SIZE: Int = 11
+    /** Maximum grid width/height for generated post-200 boards. */
     const val MAX_BOARD_SIZE: Int = 18
+    /** Minimum grid dimension at which the board enables 2D panning and mini-map navigation. */
     const val SCROLLABLE_SIZE_THRESHOLD: Int = 13 // boards >= 13x13 are scrollable on standard viewports
 
     /**

@@ -9,6 +9,9 @@ import kotlin.math.min
  */
 object DifficultyCalculator {
 
+    /**
+     * Breakdown of measured complexity metrics and capped total score for a generated level.
+     */
     data class LevelDifficultyMetrics(
         val totalDifficultyScore: Float,
         val boardScore: Float,
@@ -20,6 +23,10 @@ object DifficultyCalculator {
         val measuredDependencyDepth: Int
     )
 
+    /**
+     * Computes component difficulty scores and total difficulty (capped at `12.0f`) for [level]
+     * from its geometry, curved-arrow ratio, obstacle count, and measured [dependencyDepth].
+     */
     fun calculateDifficulty(
         level: Level,
         solutionOrder: List<Int>,

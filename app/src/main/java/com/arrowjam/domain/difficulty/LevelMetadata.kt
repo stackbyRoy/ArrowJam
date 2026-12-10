@@ -19,6 +19,7 @@ data class LevelMetadata(
     val isScrollable: Boolean,
     val validationResult: String
 ) {
+    /** Formats a multi-line generation summary suitable for Logcat or console inspection. */
     fun toDebugLog(): String {
         return buildString {
             appendLine("=== Level $levelId Generation Report ===")
