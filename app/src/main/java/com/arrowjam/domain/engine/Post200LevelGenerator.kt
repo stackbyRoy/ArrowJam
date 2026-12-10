@@ -44,9 +44,6 @@ class Post200LevelGenerator(
         val height = budget.boardSizeTarget
         val targetCount = budget.targetArrowCount
 
-        var bestCandidate: Level? = null
-        var bestMetrics: DifficultyCalculator.LevelDifficultyMetrics? = null
-
         // Try up to 12 deterministic attempt seeds
         for (attempt in 0 until 12) {
             val attemptSeed = seed + attempt * 10007L
@@ -100,28 +97,7 @@ class Post200LevelGenerator(
                     curve = curve
                 )
 
-                // 1. Check arrow in bounds
-                if (arrow.occupiedCells.any { it.row !in 0 until height || it.column !in 0 until width }) {
-                    continue
-                }
-
-                // 2. Check overlap with obstacles or placed arrows
-                if (arrow.occupiedCells.any { it in occupied }) {
-                    continue
-                }
-
-                // 3. Check escape path in backward simulation:
-                // Exit corridor must be clear over obstacles AND all previously placed arrows
-                val escapePath = collisionEngine.calculateEscapePath(arrow, width, height)
-                var pathBlocked = false
-                for (cell in escapePath) {
-                    if (cell in occupied) {
-                        pathBlocked = true
-                        break
-                    }
-                }
-
-                if (!pathBlocked) {
+                if (canPlaceBackwardArrow(arrow, width, height, occupied)) {
                     placedArrows.add(arrow)
                     occupied.addAll(arrow.occupiedCells)
                     if (curve != null) {
@@ -133,21 +109,16 @@ class Post200LevelGenerator(
             // Accept if placed enough arrows (at least 80% of target or target reached)
             val minAcceptable = (targetCount * 0.80).toInt().coerceAtLeast(20)
             if (placedArrows.size >= minAcceptable) {
-                val finalArrows = placedArrows.mapIndexed { idx, arrow ->
-                    arrow.copy(id = idx + 1)
-                }
-
-                val candidateLevel = Level(
+                val candidateLevel = buildLevel(
                     id = id,
                     name = name,
                     difficulty = difficulty,
                     width = width,
                     height = height,
-                    arrows = finalArrows,
-                    obstacles = obstacles,
-                    threeStarMoves = finalArrows.size,
-                    twoStarMoves = finalArrows.size + (finalArrows.size / 4).coerceAtLeast(2)
+                    arrows = placedArrows,
+                    obstacles = obstacles
                 )
+                val finalArrows = candidateLevel.arrows
 
                 // Step 3: Forward simulation validation
                 val validation = validator.validate(candidateLevel)
@@ -189,7 +160,7 @@ class Post200LevelGenerator(
         }
 
         // Deterministic Fallback: guarantee a valid solvable level
-        return generateDeterministicFallback(id, name, difficulty, width, height, seed, archetype, budget)
+        return generateDeterministicFallback(id, name, difficulty, width, height, seed, archetype)
     }
 
     private fun generateObstacles(
@@ -255,8 +226,7 @@ class Post200LevelGenerator(
         width: Int,
         height: Int,
         seed: Long,
-        archetype: LevelArchetype,
-        budget: com.arrowjam.domain.difficulty.DifficultyBudget? = null
+        archetype: LevelArchetype
     ): Level {
         val rng = Random(seed)
         val directions = Direction.entries.toTypedArray()
@@ -290,28 +260,22 @@ class Post200LevelGenerator(
 
             val arrow = Arrow(placedArrows.size + 1, GridPosition(r, c), len, dir, curve)
 
-            if (arrow.occupiedCells.any { it.row !in 0 until height || it.column !in 0 until width }) continue
-            if (arrow.occupiedCells.any { it in occupied }) continue
-
-            val escapePath = collisionEngine.calculateEscapePath(arrow, width, height)
-            if (escapePath.none { it in occupied }) {
+            if (canPlaceBackwardArrow(arrow, width, height, occupied)) {
                 placedArrows.add(arrow)
                 occupied.addAll(arrow.occupiedCells)
             }
         }
 
-        val finalArrows = placedArrows.mapIndexed { idx, arrow -> arrow.copy(id = idx + 1) }
-        val finalLevel = Level(
+        val finalLevel = buildLevel(
             id = id,
             name = name,
             difficulty = difficulty,
             width = width,
             height = height,
-            arrows = finalArrows,
-            obstacles = obstacles,
-            threeStarMoves = finalArrows.size,
-            twoStarMoves = finalArrows.size + (finalArrows.size / 4).coerceAtLeast(2)
+            arrows = placedArrows,
+            obstacles = obstacles
         )
+        val finalArrows = finalLevel.arrows
 
         val valResult = validator.validate(finalLevel)
         val metrics = DifficultyCalculator.calculateDifficulty(finalLevel, valResult.solutionOrder, valResult.dependencyDepth)
@@ -335,5 +299,44 @@ class Post200LevelGenerator(
         LevelLogger.log(metadata)
 
         return finalLevel.copy(metadata = metadata)
+    }
+
+    private fun canPlaceBackwardArrow(
+        arrow: Arrow,
+        width: Int,
+        height: Int,
+        occupied: Set<GridPosition>
+    ): Boolean {
+        if (arrow.occupiedCells.any { it.row !in 0 until height || it.column !in 0 until width }) {
+            return false
+        }
+        if (arrow.occupiedCells.any { it in occupied }) {
+            return false
+        }
+        val escapePath = collisionEngine.calculateEscapePath(arrow, width, height)
+        return escapePath.none { it in occupied }
+    }
+
+    private fun buildLevel(
+        id: Int,
+        name: String,
+        difficulty: String,
+        width: Int,
+        height: Int,
+        arrows: List<Arrow>,
+        obstacles: List<Obstacle>
+    ): Level {
+        val finalArrows = arrows.mapIndexed { idx, arrow -> arrow.copy(id = idx + 1) }
+        return Level(
+            id = id,
+            name = name,
+            difficulty = difficulty,
+            width = width,
+            height = height,
+            arrows = finalArrows,
+            obstacles = obstacles,
+            threeStarMoves = finalArrows.size,
+            twoStarMoves = finalArrows.size + (finalArrows.size / 4).coerceAtLeast(2)
+        )
     }
 }
