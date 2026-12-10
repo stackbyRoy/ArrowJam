@@ -2,6 +2,7 @@ package com.arrowjam.data.repository
 
 import com.arrowjam.data.local.LevelDao
 import com.arrowjam.data.local.LevelProgressEntity
+import com.arrowjam.data.preferences.LevelCompletionEffect
 import com.arrowjam.data.preferences.SettingsState
 import com.arrowjam.data.preferences.UserPreferences
 import com.arrowjam.domain.level.LevelCatalog
@@ -83,7 +84,7 @@ class GameRepository(
         stars: Int,
         moves: Int,
         timeSeconds: Long
-    ): com.arrowjam.data.preferences.LevelCompletionEffect {
+    ): LevelCompletionEffect {
         levelDao.saveProgress(
             LevelProgressEntity(
                 levelId = levelId,
