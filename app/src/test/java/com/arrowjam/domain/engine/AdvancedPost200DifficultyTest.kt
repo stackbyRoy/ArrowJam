@@ -15,7 +15,6 @@ import com.arrowjam.domain.model.ObstacleType
 import com.arrowjam.domain.model.TurnDirection
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -233,5 +232,34 @@ class AdvancedPost200DifficultyTest {
         // Collision logic takes this GridPosition and is completely agnostic of panOffset!
         val arrow = Arrow(1, GridPosition(4, 4), length = 2, direction = Direction.RIGHT)
         assertTrue(arrow.occupiedCells.contains(gridPos))
+    }
+
+    @Test
+    fun testPost200LevelPlayableEndToEndWithGameEngine() {
+        val level = LevelCatalog.getLevel(250)!!
+        val validation = validator.validate(level)
+        assertTrue("Level 250 must be valid: ${validation.errorMessage}", validation.isValid)
+
+        val engine = GameEngine(collisionEngine)
+        engine.loadLevel(level)
+        assertEquals(level.metadata, engine.state.metadata)
+        assertEquals(level.obstacles, engine.state.obstacles)
+        assertEquals(
+            level.width >= DifficultyConfig.SCROLLABLE_SIZE_THRESHOLD,
+            engine.state.isScrollable
+        )
+
+        validation.solutionOrder.forEachIndexed { index, arrowId ->
+            val arrow = level.arrows.first { it.id == arrowId }
+            val tapAction = engine.tap(arrow.position)
+            assertTrue("Step $index arrow $arrowId should escape", tapAction is GameAction.ArrowEscaping)
+            val completeAction = engine.completeEscape(arrowId)
+            if (index == validation.solutionOrder.lastIndex) {
+                assertEquals(GameAction.LevelCompleted, completeAction)
+            }
+        }
+
+        assertTrue(engine.isComplete())
+        assertEquals(3, engine.state.calculatedStars)
     }
 }
