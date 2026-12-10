@@ -76,43 +76,45 @@ class SoundEffectsPlayer {
         }
     }
 
-    private fun generateClickSound(durationMs: Int, frequency: Double): ShortArray {
-        val numSamples = (sampleRate * (durationMs / 1000.0)).toInt()
+    private fun Double.toPcmShort(): Short =
+        (this * Short.MAX_VALUE).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+
+    private inline fun synthesizePcm(
+        durationSeconds: Double,
+        sampleAt: (index: Int, timeSeconds: Double) -> Double
+    ): ShortArray {
+        val numSamples = (sampleRate * durationSeconds).toInt()
         val buffer = ShortArray(numSamples)
         for (i in 0 until numSamples) {
             val t = i.toDouble() / sampleRate
-            val decay = exp(-t * 80.0) // sharp, clean drop-off
-            val sample = sin(2.0 * PI * frequency * t) * decay * 0.4
-            buffer[i] = (sample * Short.MAX_VALUE).toInt().coerceIn(-32768, 32767).toShort()
+            buffer[i] = sampleAt(i, t).toPcmShort()
         }
         return buffer
     }
 
-    private fun generateMutedTick(durationMs: Int, frequency: Double): ShortArray {
-        val numSamples = (sampleRate * (durationMs / 1000.0)).toInt()
-        val buffer = ShortArray(numSamples)
-        for (i in 0 until numSamples) {
-            val t = i.toDouble() / sampleRate
-            val decay = exp(-t * 60.0)
-            val sample = (sin(2.0 * PI * frequency * t) + 0.3 * sin(2.0 * PI * (frequency * 1.5) * t)) * decay * 0.35
-            buffer[i] = (sample * Short.MAX_VALUE).toInt().coerceIn(-32768, 32767).toShort()
+    private fun generateClickSound(durationMs: Int, frequency: Double): ShortArray =
+        synthesizePcm(durationMs / 1000.0) { _, t ->
+            val decay = exp(-t * 80.0) // sharp, clean drop-off
+            sin(2.0 * PI * frequency * t) * decay * 0.4
         }
-        return buffer
-    }
+
+    private fun generateMutedTick(durationMs: Int, frequency: Double): ShortArray =
+        synthesizePcm(durationMs / 1000.0) { _, t ->
+            val decay = exp(-t * 60.0)
+            (sin(2.0 * PI * frequency * t) + 0.3 * sin(2.0 * PI * (frequency * 1.5) * t)) * decay * 0.35
+        }
 
     private fun generateWhooshSound(durationMs: Int): ShortArray {
-        val numSamples = (sampleRate * (durationMs / 1000.0)).toInt()
-        val buffer = ShortArray(numSamples)
-        for (i in 0 until numSamples) {
-            val t = i.toDouble() / numSamples // 0.0 to 1.0
+        val durationSeconds = durationMs / 1000.0
+        val numSamples = (sampleRate * durationSeconds).toInt()
+        return synthesizePcm(durationSeconds) { i, t ->
+            val progress = i.toDouble() / numSamples // 0.0 to 1.0
             // Sweeping frequency from 300Hz up to 750Hz, then settling
-            val freq = 300.0 + 450.0 * t
-            val envelope = sin(PI * t) // smooth arc
+            val freq = 300.0 + 450.0 * progress
+            val envelope = sin(PI * progress) // smooth arc
             val noise = (Math.random() * 2.0 - 1.0) * 0.15
-            val sample = (sin(2.0 * PI * freq * (i.toDouble() / sampleRate)) * 0.85 + noise) * envelope * 0.4
-            buffer[i] = (sample * Short.MAX_VALUE).toInt().coerceIn(-32768, 32767).toShort()
+            (sin(2.0 * PI * freq * t) * 0.85 + noise) * envelope * 0.4
         }
-        return buffer
     }
 
     private fun generateChimeSequence(): ShortArray {
@@ -121,13 +123,9 @@ class SoundEffectsPlayer {
         val noteDuration = 0.14 // seconds per note
         val tailDuration = 0.35 // tail on last note
         val totalSeconds = noteDuration * 3 + tailDuration
-        val numSamples = (sampleRate * totalSeconds).toInt()
-        val buffer = ShortArray(numSamples)
 
-        for (i in 0 until numSamples) {
-            val t = i.toDouble() / sampleRate
+        return synthesizePcm(totalSeconds) { _, t ->
             var sample = 0.0
-
             for ((idx, freq) in notes.withIndex()) {
                 val noteStart = idx * noteDuration
                 if (t >= noteStart) {
@@ -136,9 +134,8 @@ class SoundEffectsPlayer {
                     sample += sin(2.0 * PI * freq * noteT) * decay * 0.25
                 }
             }
-            buffer[i] = (sample * Short.MAX_VALUE).toInt().coerceIn(-32768, 32767).toShort()
+            sample
         }
-        return buffer
     }
 
     private fun generateSplashChime(): ShortArray {
@@ -147,11 +144,8 @@ class SoundEffectsPlayer {
         val noteDuration = 0.12 // seconds per note
         val tailDuration = 0.65 // rich reverb tail
         val totalSeconds = noteDuration * 4 + tailDuration
-        val numSamples = (sampleRate * totalSeconds).toInt()
-        val buffer = ShortArray(numSamples)
 
-        for (i in 0 until numSamples) {
-            val t = i.toDouble() / sampleRate
+        return synthesizePcm(totalSeconds) { _, t ->
             var sample = 0.0
 
             // Ambient aerodynamic swoosh in first 0.35s
@@ -173,8 +167,7 @@ class SoundEffectsPlayer {
                     sample += noteSample * decay * 0.22
                 }
             }
-            buffer[i] = (sample * Short.MAX_VALUE).toInt().coerceIn(-32768, 32767).toShort()
+            sample
         }
-        return buffer
     }
 }
