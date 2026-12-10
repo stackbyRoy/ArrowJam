@@ -8,7 +8,6 @@ import com.arrowjam.data.preferences.SettingsState
 import com.arrowjam.data.repository.GameRepository
 import com.arrowjam.domain.engine.GameAction
 import com.arrowjam.domain.engine.GameEngine
-import com.arrowjam.domain.level.LevelCatalog
 import com.arrowjam.domain.model.GameState
 import com.arrowjam.domain.model.GameStatus
 import com.arrowjam.domain.model.GridPosition
@@ -137,16 +136,8 @@ class GameViewModel(
         if (repository.getHintsRemaining() > 0) {
             val used = repository.useHint()
             if (used) {
-                val hintId = engine.useHint() ?: return
-                _gameState.value = engine.state
-                soundPlayer.playTap(settings.value.soundEnabled)
-
-                hintTimeoutJob?.cancel()
-                hintTimeoutJob = viewModelScope.launch {
-                    delay(2800)
-                    engine.clearActiveHint()
-                    _gameState.value = engine.state
-                }
+                engine.useHint() ?: return
+                activateHintHighlight()
             }
         } else {
             // Out of hints, prompt user to watch ad
@@ -162,7 +153,11 @@ class GameViewModel(
         _showRewardedAdPrompt.value = false
         // Award 1 hint and immediately trigger it on the board
         repository.addHint(1)
-        val hintId = engine.triggerDirectHint()
+        engine.triggerDirectHint()
+        activateHintHighlight()
+    }
+
+    private fun activateHintHighlight() {
         _gameState.value = engine.state
         soundPlayer.playTap(settings.value.soundEnabled)
 
