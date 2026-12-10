@@ -154,13 +154,11 @@ class AdManager private constructor() {
             } catch (t: Throwable) {
                 Log.w(TAG, "Failed to show AdMob interstitial, falling back to simulated ad", t)
                 interstitialAd = null
-                pendingDismissCallback = onDismiss
-                _fallbackAdType.value = FallbackAdType.INTERSTITIAL
+                showFallbackAd(FallbackAdType.INTERSTITIAL, onDismiss)
             }
         } else {
             // Fallback: show interactive in-app interstitial
-            pendingDismissCallback = onDismiss
-            _fallbackAdType.value = FallbackAdType.INTERSTITIAL
+            showFallbackAd(FallbackAdType.INTERSTITIAL, onDismiss)
             if (isAdMobSupported) {
                 loadInterstitial(activity)
             }
@@ -221,9 +219,7 @@ class AdManager private constructor() {
                         rewardedAd = null
                         loadRewarded(activity)
                         // If showing failed, trigger fallback
-                        pendingRewardCallback = onRewardEarned
-                        pendingDismissCallback = onDismiss
-                        _fallbackAdType.value = FallbackAdType.REWARDED
+                        showFallbackAd(FallbackAdType.REWARDED, onDismiss, onRewardEarned)
                     }
                 }
                 currentAd.show(activity) { _ ->
@@ -232,19 +228,25 @@ class AdManager private constructor() {
             } catch (t: Throwable) {
                 Log.w(TAG, "Failed to show AdMob rewarded ad, falling back to simulated ad", t)
                 rewardedAd = null
-                pendingRewardCallback = onRewardEarned
-                pendingDismissCallback = onDismiss
-                _fallbackAdType.value = FallbackAdType.REWARDED
+                showFallbackAd(FallbackAdType.REWARDED, onDismiss, onRewardEarned)
             }
         } else {
             // Fallback: show interactive in-app rewarded ad
-            pendingRewardCallback = onRewardEarned
-            pendingDismissCallback = onDismiss
-            _fallbackAdType.value = FallbackAdType.REWARDED
+            showFallbackAd(FallbackAdType.REWARDED, onDismiss, onRewardEarned)
             if (isAdMobSupported) {
                 loadRewarded(activity)
             }
         }
+    }
+
+    private fun showFallbackAd(
+        type: FallbackAdType,
+        onDismiss: () -> Unit,
+        onRewardEarned: (() -> Unit)? = null
+    ) {
+        pendingRewardCallback = onRewardEarned
+        pendingDismissCallback = onDismiss
+        _fallbackAdType.value = type
     }
 
     /**
