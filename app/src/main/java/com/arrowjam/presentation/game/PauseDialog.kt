@@ -1,9 +1,6 @@
 package com.arrowjam.presentation.game
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,8 +27,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.arrowjam.ui.theme.BoardBackground
-import com.arrowjam.ui.theme.BorderSubtle
-import com.arrowjam.ui.theme.DeepBlue
 import com.arrowjam.ui.theme.PrimaryBlue
 import com.arrowjam.ui.theme.TextPrimary
 import com.arrowjam.ui.theme.TextSecondary

@@ -46,7 +46,6 @@ import com.arrowjam.domain.model.GameState
 import com.arrowjam.domain.model.GridPosition
 import com.arrowjam.domain.model.Obstacle
 import com.arrowjam.domain.model.ObstacleType
-import com.arrowjam.domain.model.TurnDirection
 import com.arrowjam.ui.theme.ArrowCharcoal
 import com.arrowjam.ui.theme.ArrowHintGlow
 import com.arrowjam.ui.theme.ArrowSelectedBlue

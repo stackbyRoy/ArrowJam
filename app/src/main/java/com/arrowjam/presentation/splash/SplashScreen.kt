@@ -76,9 +76,6 @@ fun SplashScreen(
         label = "FloatOffset"
     )
 
-    // Directional escape whoosh arrows across the splash canvas
-    val arrowProgress = remember { Animatable(0f) }
-
     LaunchedEffect(Unit) {
         // Sound and tactile trigger on entry
         soundPlayer.playSplash(soundEnabled)
@@ -98,13 +95,7 @@ fun SplashScreen(
             )
         }
 
-        // 2. Animated arrow escape whoosh across screen
-        launch {
-            delay(350)
-            arrowProgress.animateTo(1f, tween(900, easing = FastOutSlowInEasing))
-        }
-
-        // 3. Text entrance
+        // 2. Text entrance
         launch {
             delay(400)
             textAlpha.animateTo(1f, tween(500, easing = FastOutSlowInEasing))

@@ -1,11 +1,7 @@
 package com.arrowjam.presentation.game
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,8 +49,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -67,10 +61,8 @@ import com.arrowjam.domain.level.LevelCatalog
 import com.arrowjam.domain.model.GameStatus
 import com.arrowjam.presentation.settings.SettingsDialog
 import com.arrowjam.ui.theme.BackgroundLight
-import com.arrowjam.ui.theme.BoardBackground
 import com.arrowjam.ui.theme.BorderSubtle
 import com.arrowjam.ui.theme.CardSurface
-import com.arrowjam.ui.theme.DeepBlue
 import com.arrowjam.ui.theme.PrimaryBlue
 import com.arrowjam.ui.theme.TextPrimary
 import com.arrowjam.ui.theme.TextSecondary
