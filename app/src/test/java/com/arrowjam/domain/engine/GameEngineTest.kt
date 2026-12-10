@@ -234,5 +234,65 @@ class GameEngineTest {
         assertEquals(1, restarted.hintsRemaining)
         assertTrue(restarted.arrows.all { it.status == ArrowStatus.NORMAL })
     }
+
+    @Test
+    fun testClearShakeOnlyResetsBlockedArrowsAndClearActiveHint() {
+        val engine = GameEngine(collisionEngine)
+        engine.loadLevel(LevelCatalog.getLevel(2)!!, hintsRemaining = 2)
+
+        // Tap blocked Arrow 1 first, then tap unblocked Arrow 2 to start escaping
+        assertTrue(engine.tap(GridPosition(2, 1)) is GameAction.ArrowBlocked)
+        assertTrue(engine.tap(GridPosition(4, 4)) is GameAction.ArrowEscaping)
+
+        // clearShake on ESCAPING arrow should leave it ESCAPING
+        engine.clearShake(2)
+        assertEquals(ArrowStatus.ESCAPING, engine.state.arrows.first { it.arrow.id == 2 }.status)
+
+        // clearShake on BLOCKED arrow resets it to NORMAL
+        engine.clearShake(1)
+        assertEquals(ArrowStatus.NORMAL, engine.state.arrows.first { it.arrow.id == 1 }.status)
+
+        engine.updateHints(5)
+        assertEquals(5, engine.state.hintsRemaining)
+        engine.useHint()
+        assertNotNull(engine.state.activeHintArrowId)
+        engine.clearActiveHint()
+        assertNull(engine.state.activeHintArrowId)
+    }
+
+    @Test
+    fun testActionsIgnoredAfterGameOverAndCompletion() {
+        val engine = GameEngine(collisionEngine)
+        val blockedLevel = com.arrowjam.domain.model.Level(
+            id = 998,
+            name = "Blocked",
+            difficulty = "Easy",
+            width = 5,
+            height = 5,
+            arrows = listOf(
+                Arrow(1, GridPosition(2, 0), 2, Direction.RIGHT),
+                Arrow(2, GridPosition(2, 3), 2, Direction.UP)
+            )
+        )
+        engine.loadLevel(blockedLevel, hintsRemaining = 3)
+
+        // Exhaust all 3 lives on blocked arrow 1
+        repeat(2) {
+            assertTrue(engine.tap(GridPosition(2, 0)) is GameAction.ArrowBlocked)
+            engine.clearShake(1)
+        }
+        assertEquals(GameAction.GameOver, engine.tap(GridPosition(2, 0)))
+        assertEquals(GameStatus.GAME_OVER, engine.state.status)
+
+        // Taps and hints are ignored after GAME_OVER
+        assertEquals(GameAction.InvalidTap, engine.tap(GridPosition(2, 3)))
+        assertNull(engine.useHint())
+        assertNull(engine.triggerDirectHint())
+
+        // Restarting recovers into PLAYING
+        val restarted = engine.restart(hintsRemaining = 2)
+        assertEquals(GameStatus.PLAYING, restarted.status)
+        assertEquals(3, restarted.livesRemaining)
+    }
 }
 
