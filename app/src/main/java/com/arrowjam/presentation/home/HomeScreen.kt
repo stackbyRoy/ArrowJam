@@ -51,6 +51,10 @@ import com.arrowjam.ui.theme.PrimaryBlue
 import com.arrowjam.ui.theme.TextPrimary
 import com.arrowjam.ui.theme.TextSecondary
 
+/**
+ * Main landing screen featuring adaptive portrait/landscape layouts, a continue-level action,
+ * level catalog access, and settings trigger.
+ */
 @Composable
 fun HomeScreen(
     lastPlayedLevel: Int,

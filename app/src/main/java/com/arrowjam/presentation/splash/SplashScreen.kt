@@ -50,6 +50,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
+/**
+ * Animated startup splash screen that plays intro sound/haptics and auto-advances or skips on tap.
+ */
 @Composable
 fun SplashScreen(
     soundPlayer: SoundEffectsPlayer,

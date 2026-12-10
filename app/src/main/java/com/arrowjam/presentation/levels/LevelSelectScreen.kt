@@ -59,6 +59,10 @@ import com.arrowjam.ui.theme.TextPrimary
 import com.arrowjam.ui.theme.TextSecondary
 import java.util.Locale
 
+/**
+ * Level selection screen displaying total stars, 80% milestone progress, 100-level chapter tabs,
+ * and an adaptive grid of [LevelTile] cards.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LevelSelectScreen(
@@ -280,6 +284,9 @@ fun LevelSelectScreen(
     }
 }
 
+/**
+ * Individual level card showing lock status, level number, and earned star rating.
+ */
 @Composable
 fun LevelTile(
     item: LevelItemUiModel,
