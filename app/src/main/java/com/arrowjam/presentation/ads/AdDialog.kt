@@ -3,6 +3,7 @@ package com.arrowjam.presentation.ads
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,7 +43,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -68,7 +69,7 @@ fun AdDialog(
 
     val totalDurationSeconds = if (adType == FallbackAdType.REWARDED) 5 else 3
     var secondsRemaining by remember(adType) { mutableIntStateOf(totalDurationSeconds) }
-    var rewardEarned by remember(adType) { androidx.compose.runtime.mutableStateOf(false) }
+    var rewardEarned by remember(adType) { mutableStateOf(false) }
 
     LaunchedEffect(adType) {
         secondsRemaining = totalDurationSeconds
@@ -168,7 +169,7 @@ fun AdDialog(
                     Surface(
                         shape = RoundedCornerShape(20.dp),
                         color = DeepBlue.copy(alpha = 0.06f),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, BorderSubtle),
+                        border = BorderStroke(1.dp, BorderSubtle),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(180.dp)

@@ -1,7 +1,7 @@
 package com.arrowjam.presentation.levels
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -116,7 +116,7 @@ fun LevelSelectScreen(
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = CardSurface,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, BorderSubtle),
+                        border = BorderStroke(1.dp, BorderSubtle),
                         modifier = Modifier.padding(end = 12.dp)
                     ) {
                         Row(
@@ -160,7 +160,7 @@ fun LevelSelectScreen(
             Card(
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = CardSurface),
-                border = androidx.compose.foundation.BorderStroke(1.dp, BorderSubtle),
+                border = BorderStroke(1.dp, BorderSubtle),
                 modifier = Modifier
                     .fillMaxWidth()
                     .widthIn(max = 800.dp)
@@ -241,7 +241,7 @@ fun LevelSelectScreen(
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = if (isSelected) PrimaryBlue else CardSurface,
-                            border = androidx.compose.foundation.BorderStroke(
+                            border = BorderStroke(
                                 1.dp,
                                 if (isSelected) PrimaryBlue else BorderSubtle
                             ),
@@ -297,7 +297,7 @@ fun LevelTile(
         colors = CardDefaults.cardColors(
             containerColor = if (item.isUnlocked) CardSurface else CardSurface.copy(alpha = 0.5f)
         ),
-        border = androidx.compose.foundation.BorderStroke(
+        border = BorderStroke(
             width = if (item.isCompleted) 2.dp else 1.dp,
             color = if (item.isCompleted) PrimaryBlue.copy(alpha = 0.4f) else BorderSubtle
         ),
