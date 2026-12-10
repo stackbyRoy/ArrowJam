@@ -23,15 +23,15 @@ interface LevelDao {
 class ArrowJamDbHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION), LevelDao {
 
     companion object {
-        const val DATABASE_NAME = "arrow_jam.db"
-        const val DATABASE_VERSION = 1
+        const val DATABASE_NAME: String = "arrow_jam.db"
+        const val DATABASE_VERSION: Int = 1
 
-        const val TABLE_PROGRESS = "level_progress"
-        const val COL_LEVEL_ID = "level_id"
-        const val COL_COMPLETED = "completed"
-        const val COL_STARS = "stars"
-        const val COL_BEST_TIME = "best_time"
-        const val COL_BEST_MOVES = "best_moves"
+        const val TABLE_PROGRESS: String = "level_progress"
+        const val COL_LEVEL_ID: String = "level_id"
+        const val COL_COMPLETED: String = "completed"
+        const val COL_STARS: String = "stars"
+        const val COL_BEST_TIME: String = "best_time"
+        const val COL_BEST_MOVES: String = "best_moves"
     }
 
     override fun onCreate(db: SQLiteDatabase) {

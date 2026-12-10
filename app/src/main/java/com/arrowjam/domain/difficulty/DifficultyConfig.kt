@@ -12,15 +12,15 @@ import kotlin.math.roundToInt
 object DifficultyConfig {
 
     // Milestone thresholds
-    const val POST_200_THRESHOLD = 200
-    const val CURVED_ARROWS_START_LEVEL = 201
-    const val OBSTACLES_START_LEVEL = 205
-    const val SCROLLABLE_BOARDS_START_LEVEL = 220
+    const val POST_200_THRESHOLD: Int = 200
+    const val CURVED_ARROWS_START_LEVEL: Int = 201
+    const val OBSTACLES_START_LEVEL: Int = 205
+    const val SCROLLABLE_BOARDS_START_LEVEL: Int = 220
 
     // Board size limits
-    const val MIN_POST_200_BOARD_SIZE = 11
-    const val MAX_BOARD_SIZE = 18
-    const val SCROLLABLE_SIZE_THRESHOLD = 13 // boards >= 13x13 are scrollable on standard viewports
+    const val MIN_POST_200_BOARD_SIZE: Int = 11
+    const val MAX_BOARD_SIZE: Int = 18
+    const val SCROLLABLE_SIZE_THRESHOLD: Int = 13 // boards >= 13x13 are scrollable on standard viewports
 
     /**
      * Target difficulty score scale:

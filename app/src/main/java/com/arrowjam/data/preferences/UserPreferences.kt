@@ -174,7 +174,7 @@ class UserPreferences(context: Context) {
         private const val KEY_TOTAL_COMPLETIONS = "total_level_completions"
         private const val KEY_MAX_UNLOCKED_LEVELS = "max_unlocked_levels"
 
-        const val DEFAULT_FREE_HINTS = 2
-        const val DEFAULT_INITIAL_LEVELS = 300
+        const val DEFAULT_FREE_HINTS: Int = 2
+        const val DEFAULT_INITIAL_LEVELS: Int = 300
     }
 }
