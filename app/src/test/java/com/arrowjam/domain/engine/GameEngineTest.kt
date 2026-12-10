@@ -5,10 +5,12 @@ import com.arrowjam.domain.model.Arrow
 import com.arrowjam.domain.model.ArrowState
 import com.arrowjam.domain.model.ArrowStatus
 import com.arrowjam.domain.model.Direction
+import com.arrowjam.domain.model.GameStatus
 import com.arrowjam.domain.model.GridPosition
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -166,6 +168,71 @@ class GameEngineTest {
         // Direct hint from ad
         val adHintId = engine.triggerDirectHint()
         assertNotNull("Ad hint should highlight best arrow even when out of hints", adHintId)
+    }
+
+    @Test
+    fun testPauseResumeAndElapsedTimeGuards() {
+        val engine = GameEngine(collisionEngine)
+        engine.loadLevel(LevelCatalog.getLevel(1)!!, hintsRemaining = 2)
+
+        engine.updateElapsedTime(5L)
+        assertEquals(5L, engine.state.elapsedTimeSeconds)
+
+        engine.pause()
+        assertEquals(GameStatus.PAUSED, engine.state.status)
+
+        // Actions and timer updates should be ignored while paused
+        assertEquals(GameAction.InvalidTap, engine.tap(GridPosition(2, 1)))
+        assertNull(engine.useHint())
+        engine.updateElapsedTime(99L)
+        assertEquals(5L, engine.state.elapsedTimeSeconds)
+
+        engine.resume()
+        assertEquals(GameStatus.PLAYING, engine.state.status)
+        engine.updateElapsedTime(10L)
+        assertEquals(10L, engine.state.elapsedTimeSeconds)
+    }
+
+    @Test
+    fun testTapEmptyEscapingOrRemovedReturnsInvalidTap() {
+        val engine = GameEngine(collisionEngine)
+        engine.loadLevel(LevelCatalog.getLevel(2)!!)
+
+        // Empty cell tap
+        assertEquals(GameAction.InvalidTap, engine.tap(GridPosition(0, 0)))
+        assertEquals(0, engine.state.moves)
+        assertEquals(3, engine.state.livesRemaining)
+
+        // Start escaping Arrow 2 at (4, 4), then tap it again while ESCAPING and after REMOVED
+        assertTrue(engine.tap(GridPosition(4, 4)) is GameAction.ArrowEscaping)
+        assertEquals(GameAction.InvalidTap, engine.tap(GridPosition(4, 4)))
+
+        engine.completeEscape(2)
+        assertEquals(GameAction.InvalidTap, engine.tap(GridPosition(4, 4)))
+        assertEquals(1, engine.state.moves)
+    }
+
+    @Test
+    fun testActiveHintClearsOnHintedTapAndRestartResetsState() {
+        val engine = GameEngine(collisionEngine)
+        engine.loadLevel(LevelCatalog.getLevel(2)!!, hintsRemaining = 2)
+
+        val hintedId = engine.useHint()
+        assertEquals(2, hintedId)
+        assertEquals(2, engine.state.activeHintArrowId)
+
+        // Tapping the hinted arrow clears activeHintArrowId
+        assertTrue(engine.tap(GridPosition(4, 4)) is GameAction.ArrowEscaping)
+        assertNull(engine.state.activeHintArrowId)
+
+        engine.updateElapsedTime(14L)
+        val restarted = engine.restart(hintsRemaining = 1)
+        assertEquals(GameStatus.PLAYING, restarted.status)
+        assertEquals(0, restarted.moves)
+        assertEquals(3, restarted.livesRemaining)
+        assertEquals(0L, restarted.elapsedTimeSeconds)
+        assertEquals(1, restarted.hintsRemaining)
+        assertTrue(restarted.arrows.all { it.status == ArrowStatus.NORMAL })
     }
 }
 
