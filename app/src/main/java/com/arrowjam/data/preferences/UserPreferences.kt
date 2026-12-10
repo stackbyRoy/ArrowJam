@@ -2,6 +2,7 @@ package com.arrowjam.data.preferences
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -45,12 +46,12 @@ class UserPreferences(context: Context) {
     init {
         val currentMax = prefs.getInt(KEY_MAX_UNLOCKED_LEVELS, 0)
         if (currentMax < 300) {
-            prefs.edit().putInt(KEY_MAX_UNLOCKED_LEVELS, 300).apply()
+            prefs.edit { putInt(KEY_MAX_UNLOCKED_LEVELS, 300) }
             _maxUnlockedLevels.value = 300
         }
         val currentLast = prefs.getInt(KEY_LAST_LEVEL, 0)
         if (currentLast < 200) {
-            prefs.edit().putInt(KEY_LAST_LEVEL, 200).apply()
+            prefs.edit { putInt(KEY_LAST_LEVEL, 200) }
             _settings.value = _settings.value.copy(lastPlayedLevel = 200)
         }
     }
@@ -58,7 +59,7 @@ class UserPreferences(context: Context) {
     fun getMaxUnlockedLevels(): Int = _maxUnlockedLevels.value
 
     fun setMaxUnlockedLevels(count: Int) {
-        prefs.edit().putInt(KEY_MAX_UNLOCKED_LEVELS, count).apply()
+        prefs.edit { putInt(KEY_MAX_UNLOCKED_LEVELS, count) }
         _maxUnlockedLevels.value = count
     }
 
@@ -68,7 +69,7 @@ class UserPreferences(context: Context) {
         val current = _hintsRemaining.value
         if (current > 0) {
             val newCount = current - 1
-            prefs.edit().putInt(KEY_HINTS_REMAINING, newCount).apply()
+            prefs.edit { putInt(KEY_HINTS_REMAINING, newCount) }
             _hintsRemaining.value = newCount
             return true
         }
@@ -77,7 +78,7 @@ class UserPreferences(context: Context) {
 
     fun addHint(amount: Int = 1) {
         val newCount = _hintsRemaining.value + amount
-        prefs.edit().putInt(KEY_HINTS_REMAINING, newCount).apply()
+        prefs.edit { putInt(KEY_HINTS_REMAINING, newCount) }
         _hintsRemaining.value = newCount
     }
 
@@ -98,7 +99,7 @@ class UserPreferences(context: Context) {
             nextLevelsForHint = 0
             if (_hintsRemaining.value < DEFAULT_FREE_HINTS) {
                 _hintsRemaining.value = DEFAULT_FREE_HINTS
-                prefs.edit().putInt(KEY_HINTS_REMAINING, DEFAULT_FREE_HINTS).apply()
+                prefs.edit { putInt(KEY_HINTS_REMAINING, DEFAULT_FREE_HINTS) }
                 hintsRestored = true
             }
         }
@@ -109,15 +110,15 @@ class UserPreferences(context: Context) {
         val milestoneThreshold = (currentMax * 0.8).toInt()
         if (completedLevelsCount >= milestoneThreshold) {
             currentMax += 100
-            prefs.edit().putInt(KEY_MAX_UNLOCKED_LEVELS, currentMax).apply()
+            prefs.edit { putInt(KEY_MAX_UNLOCKED_LEVELS, currentMax) }
             _maxUnlockedLevels.value = currentMax
             newLevelsUnlocked = true
         }
 
-        prefs.edit()
-            .putInt(KEY_LEVELS_FOR_HINT, nextLevelsForHint)
-            .putInt(KEY_TOTAL_COMPLETIONS, currentTotalCompletions)
-            .apply()
+        prefs.edit {
+            putInt(KEY_LEVELS_FOR_HINT, nextLevelsForHint)
+            putInt(KEY_TOTAL_COMPLETIONS, currentTotalCompletions)
+        }
 
         val shouldShowInterstitialAd = (currentTotalCompletions % 10 == 0)
 
@@ -131,22 +132,22 @@ class UserPreferences(context: Context) {
     }
 
     fun setSoundEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_SOUND, enabled).apply()
+        prefs.edit { putBoolean(KEY_SOUND, enabled) }
         _settings.value = _settings.value.copy(soundEnabled = enabled)
     }
 
     fun setHapticsEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_HAPTICS, enabled).apply()
+        prefs.edit { putBoolean(KEY_HAPTICS, enabled) }
         _settings.value = _settings.value.copy(hapticsEnabled = enabled)
     }
 
     fun setReducedMotion(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_REDUCED_MOTION, enabled).apply()
+        prefs.edit { putBoolean(KEY_REDUCED_MOTION, enabled) }
         _settings.value = _settings.value.copy(reducedMotion = enabled)
     }
 
     fun setLastPlayedLevel(levelId: Int) {
-        prefs.edit().putInt(KEY_LAST_LEVEL, levelId).apply()
+        prefs.edit { putInt(KEY_LAST_LEVEL, levelId) }
         _settings.value = _settings.value.copy(lastPlayedLevel = levelId)
     }
 
