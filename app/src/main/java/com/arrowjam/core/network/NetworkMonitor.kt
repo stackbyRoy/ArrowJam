@@ -19,6 +19,7 @@ class NetworkMonitor(context: Context) {
         context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 
     private val _isOnline = MutableStateFlow(checkIsOnline())
+    /** Reactive connectivity stream indicating whether the device has an active internet capability. */
     val isOnline: StateFlow<Boolean> = _isOnline.asStateFlow()
 
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
@@ -61,6 +62,7 @@ class NetworkMonitor(context: Context) {
         }
     }
 
+    /** Re-evaluates active network state and updates [isOnline]. */
     fun refresh() {
         _isOnline.value = checkIsOnline()
     }

@@ -10,6 +10,9 @@ import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
 
+/**
+ * Procedural PCM audio synthesizer generating in-memory game sound effects via [AudioTrack].
+ */
 class SoundEffectsPlayer {
 
     private val sampleRate = 44100
@@ -20,26 +23,31 @@ class SoundEffectsPlayer {
     private val victoryPcm by lazy { generateChimeSequence() }
     private val splashPcm by lazy { generateSplashChime() }
 
+    /** Plays the short click sound for UI and hint taps when [enabled] is `true`. */
     fun playTap(enabled: Boolean) {
         if (!enabled) return
         playPcm(tapPcm)
     }
 
+    /** Plays the muted low tick sound for blocked arrow taps when [enabled] is `true`. */
     fun playBlocked(enabled: Boolean) {
         if (!enabled) return
         playPcm(blockedPcm)
     }
 
+    /** Plays the rising whoosh effect when an arrow escapes when [enabled] is `true`. */
     fun playEscape(enabled: Boolean) {
         if (!enabled) return
         playPcm(whooshPcm)
     }
 
+    /** Plays the victory arpeggio chime on level completion when [enabled] is `true`. */
     fun playWin(enabled: Boolean) {
         if (!enabled) return
         playPcm(victoryPcm)
     }
 
+    /** Plays the splash-screen chord chime on startup when [enabled] is `true`. */
     fun playSplash(enabled: Boolean) {
         if (!enabled) return
         playPcm(splashPcm)
