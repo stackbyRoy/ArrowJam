@@ -3,9 +3,11 @@ package com.arrowjam.domain.engine
 import com.arrowjam.domain.model.Arrow
 import com.arrowjam.domain.model.ArrowState
 import com.arrowjam.domain.model.ArrowStatus
+import com.arrowjam.domain.model.CurveConfig
 import com.arrowjam.domain.model.Direction
 import com.arrowjam.domain.model.GridPosition
 import com.arrowjam.domain.model.Obstacle
+import com.arrowjam.domain.model.TurnDirection
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -89,5 +91,41 @@ class HintEngineTest {
         val a4 = ArrowState(Arrow(4, GridPosition(3, 1), 2, Direction.UP))
 
         assertNull(hintEngine.getBestHint(listOf(a1, a2, a3, a4), boardWidth = 5, boardHeight = 5))
+    }
+
+    @Test
+    fun testFindValidMovesExcludesHighlightedAndGetBestHintUnlocksCurvedEscape() {
+        // Curved Arrow 1 at (2, 0) length 2 RIGHT turning UP at offset 2 -> head at (2, 1), exit leg (1, 1), (0, 1).
+        // Arrow 2 at (0, 2) length 2 LEFT occupies (0, 2) and (0, 1), blocking Arrow 1's curved exit!
+        // Arrow 3 at (4, 0) is an independent straight arrow; Arrow 4 is HIGHLIGHTED so findValidMoves skips it.
+        val curvedBlocked = ArrowState(
+            Arrow(
+                id = 1,
+                position = GridPosition(2, 0),
+                length = 2,
+                direction = Direction.RIGHT,
+                curve = CurveConfig(TurnDirection.COUNTER_CLOCKWISE, turnOffset = 2)
+            )
+        )
+        val unblocker = ArrowState(Arrow(2, GridPosition(0, 2), length = 2, direction = Direction.LEFT))
+        val independent = ArrowState(Arrow(3, GridPosition(4, 0), length = 2, direction = Direction.RIGHT))
+        val highlighted = ArrowState(
+            Arrow(4, GridPosition(3, 0), length = 2, direction = Direction.RIGHT),
+            status = ArrowStatus.HIGHLIGHTED
+        )
+
+        val valid = hintEngine.findValidMoves(
+            listOf(curvedBlocked, unblocker, independent, highlighted),
+            boardWidth = 5,
+            boardHeight = 5
+        )
+        assertEquals(listOf(2, 3), valid.map { it.arrow.id })
+
+        val best = hintEngine.getBestHint(
+            listOf(curvedBlocked, unblocker, independent, highlighted),
+            boardWidth = 5,
+            boardHeight = 5
+        )
+        assertEquals(2, best?.arrow?.id)
     }
 }
