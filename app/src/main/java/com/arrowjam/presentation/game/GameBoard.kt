@@ -125,13 +125,13 @@ fun GameBoard(
                             animState.shakeOffset.animateTo(
                                 targetValue = 0f,
                                 animationSpec = keyframes {
-                                     durationMillis = 200
-                                    0f at 0 with LinearEasing
-                                    -9f at 35 with LinearEasing
-                                    9f at 80 with LinearEasing
-                                    -6f at 125 with LinearEasing
-                                    4f at 165 with LinearEasing
-                                    0f at 200 with LinearEasing
+                                    durationMillis = 200
+                                    0f at 0 using LinearEasing
+                                    -9f at 35 using LinearEasing
+                                    9f at 80 using LinearEasing
+                                    -6f at 125 using LinearEasing
+                                    4f at 165 using LinearEasing
+                                    0f at 200 using LinearEasing
                                 }
                             )
                         }
