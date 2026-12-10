@@ -56,6 +56,9 @@ import com.arrowjam.ui.theme.TextPrimary
 import com.arrowjam.ui.theme.TextSecondary
 import kotlinx.coroutines.delay
 
+/**
+ * In-app simulated interstitial or rewarded ad overlay displayed when AdMob is unavailable.
+ */
 @Composable
 fun AdDialog(
     adType: FallbackAdType,

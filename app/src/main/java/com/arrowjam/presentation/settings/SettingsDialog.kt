@@ -30,6 +30,9 @@ import com.arrowjam.ui.theme.PrimaryBlue
 import com.arrowjam.ui.theme.TextPrimary
 import com.arrowjam.ui.theme.TextSecondary
 
+/**
+ * Modal preferences dialog toggling sound effects, haptic feedback, and reduced-motion animations.
+ */
 @Composable
 fun SettingsDialog(
     settings: SettingsState,

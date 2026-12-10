@@ -46,6 +46,9 @@ import com.arrowjam.ui.theme.TextPrimary
 import com.arrowjam.ui.theme.TextSecondary
 import kotlinx.coroutines.delay
 
+/**
+ * Victory modal displaying animated earned stars, move/time statistics, and navigation actions.
+ */
 @Composable
 fun LevelCompleteDialog(
     levelId: Int,

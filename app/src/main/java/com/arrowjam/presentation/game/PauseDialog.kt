@@ -31,6 +31,9 @@ import com.arrowjam.ui.theme.PrimaryBlue
 import com.arrowjam.ui.theme.TextPrimary
 import com.arrowjam.ui.theme.TextSecondary
 
+/**
+ * Modal pause menu offering resume, level restart, settings access, and exit to level selection.
+ */
 @Composable
 fun PauseDialog(
     onResume: () -> Unit,

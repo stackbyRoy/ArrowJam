@@ -45,6 +45,9 @@ import com.arrowjam.ui.theme.TextSecondary
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/**
+ * Blocking connectivity notice displayed when the device lacks an active internet connection.
+ */
 @Composable
 fun NoInternetScreen(
     onRetry: () -> Boolean,
