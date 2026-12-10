@@ -1,5 +1,9 @@
 package com.arrowjam.domain.model
 
+/**
+ * Represents a puzzle arrow anchored at its tail [position], extending [length] cells in [direction],
+ * with an optional [curve] bend along its body or exit trajectory.
+ */
 data class Arrow(
     val id: Int,
     val position: GridPosition, // tail anchor coordinate

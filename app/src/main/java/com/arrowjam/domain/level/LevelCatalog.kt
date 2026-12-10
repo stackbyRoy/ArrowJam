@@ -6,12 +6,19 @@ import com.arrowjam.domain.model.GridPosition
 import com.arrowjam.domain.model.Level
 import java.util.concurrent.ConcurrentHashMap
 
+/**
+ * Lightweight level metadata used to populate level selection grids.
+ */
 data class LevelSummary(
     val id: Int,
     val name: String,
     val difficulty: String
 )
 
+/**
+ * Central catalog providing handcrafted tutorial levels (1–9), baseline procedural stages (10–200),
+ * and post-200 procedural levels with in-memory caching.
+ */
 object LevelCatalog {
 
     const val totalLevels: Int = 100
@@ -145,6 +152,10 @@ object LevelCatalog {
         "Circuit", "Frontier", "Abyss", "Cascade", "Nexus", "Core", "Spire", "Domain"
     )
 
+    /**
+     * Computes deterministic level specifications (difficulty tier, board dimensions, target count, and name)
+     * for procedural levels beyond the base 100 catalog.
+     */
     fun getDynamicLevelSpec(id: Int): LevelSpec {
         val difficulty = when {
             id <= 130 -> "Master"
@@ -194,6 +205,9 @@ object LevelCatalog {
         LevelSummary(9, "Snake Bite", "Medium")
     ) + specs.map { LevelSummary(it.id, it.name, it.difficulty) }
 
+    /**
+     * Returns level summaries for levels `1..maxLevels`.
+     */
     fun getAllLevelSummaries(maxLevels: Int = totalLevels): List<LevelSummary> {
         if (maxLevels <= totalLevels) {
             return base100Summaries.take(maxLevels)
@@ -208,6 +222,9 @@ object LevelCatalog {
     val allLevelSummaries: List<LevelSummary>
         get() = base100Summaries
 
+    /**
+     * Returns the [Level] for [id], clamping IDs below 1 to level 1 and caching generated boards.
+     */
     fun getLevel(id: Int): Level? {
         if (id < 1) return getLevel(1)
         return levelCache.getOrPut(id) {

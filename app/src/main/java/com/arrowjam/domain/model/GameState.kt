@@ -3,6 +3,9 @@ package com.arrowjam.domain.model
 import com.arrowjam.domain.difficulty.DifficultyConfig
 import com.arrowjam.domain.difficulty.LevelMetadata
 
+/**
+ * Lifecycle status of an active puzzle session.
+ */
 enum class GameStatus {
     PLAYING,
     PAUSED,
@@ -10,6 +13,9 @@ enum class GameStatus {
     GAME_OVER
 }
 
+/**
+ * Immutable snapshot of an in-progress or finished puzzle level rendered by the UI.
+ */
 data class GameState(
     val levelId: Int,
     val levelName: String = "",
@@ -39,10 +45,12 @@ data class GameState(
     val isGameOver: Boolean
         get() = status == GameStatus.GAME_OVER
 
+    /** Whether the board exceeds the viewport threshold and supports 2D panning. */
     val isScrollable: Boolean
         get() = gridWidth >= DifficultyConfig.SCROLLABLE_SIZE_THRESHOLD ||
                 gridHeight >= DifficultyConfig.SCROLLABLE_SIZE_THRESHOLD
 
+    /** Star rating (1–3) earned upon completion based on move count, or `0` before winning. */
     val calculatedStars: Int
         get() {
             if (!isWon) return 0

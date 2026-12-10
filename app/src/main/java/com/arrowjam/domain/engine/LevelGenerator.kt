@@ -18,6 +18,10 @@ class LevelGenerator {
 
     private val post200Generator = Post200LevelGenerator()
 
+    /**
+     * Deterministically generates a solvable [Level] for [id], delegating levels above
+     * [DifficultyConfig.POST_200_THRESHOLD] to [Post200LevelGenerator].
+     */
     fun generateLevel(
         id: Int,
         name: String,

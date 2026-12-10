@@ -5,6 +5,9 @@ import com.arrowjam.domain.model.ArrowStatus
 import com.arrowjam.domain.model.Level
 import com.arrowjam.domain.model.Obstacle
 
+/**
+ * Outcome of validating a [Level], including the discovered [solutionOrder] and wave [dependencyDepth].
+ */
 data class ValidationResult(
     val isValid: Boolean,
     val solutionOrder: List<Int> = emptyList(),
@@ -12,10 +15,16 @@ data class ValidationResult(
     val errorMessage: String? = null
 )
 
+/**
+ * Validates level geometry and verifies full solvability via wave-based forward simulation.
+ */
 class LevelValidator(
     private val collisionEngine: CollisionEngine = CollisionEngine()
 ) {
 
+    /**
+     * Verifies arrow/obstacle board bounds, checks for cell overlaps, and ensures the level can be solved without deadlock.
+     */
     fun validate(level: Level): ValidationResult {
         // 1. Check arrow bounds
         for (arrow in level.arrows) {

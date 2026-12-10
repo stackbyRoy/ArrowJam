@@ -2,6 +2,10 @@ package com.arrowjam.domain.model
 
 import com.arrowjam.domain.difficulty.LevelMetadata
 
+/**
+ * Static definition of a puzzle level, including board dimensions, arrows, optional obstacles,
+ * star move thresholds, and generation telemetry [metadata].
+ */
 data class Level(
     val id: Int,
     val name: String,

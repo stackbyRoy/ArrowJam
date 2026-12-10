@@ -7,6 +7,9 @@ import com.arrowjam.domain.model.GameStatus
 import com.arrowjam.domain.model.GridPosition
 import com.arrowjam.domain.model.Level
 
+/**
+ * Domain event produced by [GameEngine] after processing a tap or escape completion.
+ */
 sealed interface GameAction {
     data class ArrowEscaping(val arrowId: Int) : GameAction
     data class ArrowBlocked(val arrowId: Int) : GameAction
@@ -15,11 +18,16 @@ sealed interface GameAction {
     data object InvalidTap : GameAction
 }
 
+/**
+ * Stateful puzzle engine governing level lifecycle, arrow taps, lives, and hints.
+ */
 class GameEngine(
     private val collisionEngine: CollisionEngine = CollisionEngine(),
     private val hintEngine: HintEngine = HintEngine(collisionEngine)
 ) {
     private var currentLevel: Level? = null
+
+    /** Current immutable snapshot of the active puzzle state. */
     var state: GameState = GameState(
         levelId = 1,
         gridWidth = 5,
@@ -30,6 +38,9 @@ class GameEngine(
     )
         private set
 
+    /**
+     * Loads [level] into the engine, resetting moves, elapsed time, and lives to 3.
+     */
     fun loadLevel(level: Level, hintsRemaining: Int = 2): GameState {
         currentLevel = level
         val arrowStates = level.arrows.map { ArrowState(arrow = it, status = ArrowStatus.NORMAL) }
@@ -53,6 +64,10 @@ class GameEngine(
         return state
     }
 
+    /**
+     * Handles a player tap at [position] while the game is [GameStatus.PLAYING].
+     * Starts an arrow escape when unobstructed, or deducts a life when blocked.
+     */
     fun tap(position: GridPosition): GameAction {
         if (state.status != GameStatus.PLAYING) return GameAction.InvalidTap
 
@@ -111,6 +126,9 @@ class GameEngine(
         }
     }
 
+    /**
+     * Marks an escaping arrow as [ArrowStatus.REMOVED] and completes the level if none remain.
+     */
     fun completeEscape(arrowId: Int): GameAction {
         val updatedArrows = state.arrows.map {
             if (it.arrow.id == arrowId) {
@@ -129,6 +147,9 @@ class GameEngine(
         return if (allRemoved) GameAction.LevelCompleted else GameAction.ArrowEscaping(arrowId)
     }
 
+    /**
+     * Resets a [ArrowStatus.BLOCKED] arrow back to [ArrowStatus.NORMAL] after its shake animation.
+     */
     fun clearShake(arrowId: Int) {
         val updatedArrows = state.arrows.map {
             if (it.arrow.id == arrowId && it.status == ArrowStatus.BLOCKED) {
@@ -140,6 +161,9 @@ class GameEngine(
         state = state.copy(arrows = updatedArrows)
     }
 
+    /**
+     * Consumes one hint and highlights the best movable arrow, or returns `null` if unavailable.
+     */
     fun useHint(): Int? {
         if (state.hintsRemaining <= 0 || state.status != GameStatus.PLAYING) return null
 
@@ -154,6 +178,9 @@ class GameEngine(
         return hintArrowId
     }
 
+    /**
+     * Highlights the best movable arrow without decrementing [GameState.hintsRemaining].
+     */
     fun triggerDirectHint(): Int? {
         if (state.status != GameStatus.PLAYING) return null
         val bestHint = hintEngine.getBestHint(state.arrows, state.gridWidth, state.gridHeight, state.obstacles)
@@ -166,37 +193,44 @@ class GameEngine(
         return hintArrowId
     }
 
+    /** Synchronizes [GameState.hintsRemaining] with external hint count updates. */
     fun updateHints(count: Int) {
         state = state.copy(hintsRemaining = count)
     }
 
+    /** Clears any currently highlighted hint arrow on the board. */
     fun clearActiveHint() {
         state = state.copy(activeHintArrowId = null)
     }
 
+    /** Updates [GameState.elapsedTimeSeconds] while the game is [GameStatus.PLAYING]. */
     fun updateElapsedTime(seconds: Long) {
         if (state.status == GameStatus.PLAYING) {
             state = state.copy(elapsedTimeSeconds = seconds)
         }
     }
 
+    /** Transitions an active game from [GameStatus.PLAYING] to [GameStatus.PAUSED]. */
     fun pause() {
         if (state.status == GameStatus.PLAYING) {
             state = state.copy(status = GameStatus.PAUSED)
         }
     }
 
+    /** Resumes a paused game back to [GameStatus.PLAYING]. */
     fun resume() {
         if (state.status == GameStatus.PAUSED) {
             state = state.copy(status = GameStatus.PLAYING)
         }
     }
 
+    /** Reloads the currently active level from its initial state. */
     fun restart(hintsRemaining: Int = 2): GameState {
         val level = currentLevel ?: return state
         return loadLevel(level, hintsRemaining)
     }
 
+    /** Returns `true` when all arrows have been removed and the level is completed. */
     fun isComplete(): Boolean = state.status == GameStatus.COMPLETED
 }
 
